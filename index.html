@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Etchinstone">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0c11">
+<title>Etchinstone Ledger</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c11; --surface:#15161e; --surface-2:#1d1f29; --ink:#eeedf4; --ink-2:#9c9eb2; --line:#2a2c39;
+  --ether:#b48cff; --ether-ink:#0b0c11; --win:#4cc38a; --loss:#ef7373; --gold:#e6b84a;
+  --t0:#2d5a45; --t1:#2f7a5e; --t2:#2c6a9e; --t3:#9a7a1f; --t4:#a8602a; --t5:#c8433f;
+  --t-ink:#f2f4f8; --t5-ink:#ffffff; --empty:#1f212c;
+  --fire:#ff6b3d; --water:#3fb0ff; --light:#ffc83d; --shadow:#a66bff;
+  --set-base:#ff7b4d; --set-nv:#5ab8ff; --set-sg:#b08cff; --set-rte:#8cc06a;
+  color-scheme: dark;
+}
+:root[data-el="fire"]{--ether:#ff6b3d}
+:root[data-el="water"]{--ether:#3fb0ff}
+:root[data-el="lightning"]{--ether:#ffc83d}
+:root[data-el="shadow"]{--ether:#a66bff}
+
+
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ether);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 120px}
+.cinzel{font-family:"Cinzel",Georgia,serif}
+
+.hero{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.hero img.logo{flex:none;width:60px;height:60px;border-radius:14px;box-shadow:0 4px 14px rgba(70,50,170,.35)}
+details.rule{border-bottom:1px solid var(--line);padding:10px 0}
+details.rule:last-child{border-bottom:0}
+details.rule summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.rule summary::-webkit-details-marker{display:none}
+details.rule summary::after{content:"+";color:var(--ether);font-weight:700}
+details.rule[open] summary::after{content:"−"}
+details.rule summary small{font-weight:500;color:var(--ink-2);font-size:.74rem;display:block}
+details.rule p,details.rule li{font-size:.86rem;color:var(--ink);margin:6px 0}
+details.rule ul{padding-left:18px;margin:6px 0}
+a.link{display:block;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;color:var(--ether);font-weight:600;text-decoration:none;background:var(--surface-2)}
+.hero .txt{flex:1;min-width:0}
+h1{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:1.4rem;line-height:1.05;margin:0}
+.sub{color:var(--ink-2);font-size:.78rem;margin-top:3px}
+.rank{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.rank .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rank .title{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:1.15rem;color:var(--ether)}
+.rank .pts{font-size:.82rem;color:var(--ink-2)}
+.bar{height:8px;border-radius:4px;background:var(--empty);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ether);border-radius:4px}
+.rank small{font-size:.74rem;color:var(--ink-2)}
+
+nav{display:flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+nav button{flex:1;border:0;background:none;padding:9px 2px;border-radius:9px;font-weight:600;font-size:.84rem;color:var(--ink-2)}
+nav button[aria-selected="true"]{background:var(--ether);color:var(--ether-ink)}
+
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--surface);padding:8px 4px;border-radius:999px;font-weight:600;font-size:.84rem}
+.seg button[aria-pressed="true"]{border-color:var(--ether);color:var(--ether);box-shadow:inset 0 0 0 1px var(--ether)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:1.15rem}
+.stat small{font-size:.68rem;color:var(--ink-2)}
+.tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:14px}
+.tier{border-radius:8px;padding:6px 2px 5px;text-align:center;background:var(--surface);border:1px solid var(--line)}
+.tier i{display:block;height:4px;border-radius:2px;margin:0 6px 5px}
+.tier b{display:block;font-size:.95rem}
+.tier small{display:block;font-size:.6rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.grid{display:grid;grid-template-columns:minmax(92px,1.15fr) repeat(4,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}
+.gh{font-size:.68rem;font-weight:600;color:var(--ink-2);text-align:center;padding:0 1px 6px;line-height:1.15;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:3px}
+.gh svg{width:28px;height:28px}
+.gm{font-size:.8rem;font-weight:600;display:flex;align-items:center;gap:6px;line-height:1.1}
+.gm svg{flex:none;width:26px;height:26px}
+.gm small{display:block;font-weight:400;color:var(--ink-2);font-size:.64rem}
+.cell{border:0;border-radius:9px;min-height:50px;background:var(--empty);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--t-ink);padding:4px 2px}
+.cell b{font-size:.74rem}
+.cell small{font-size:.62rem;opacity:.8}
+.cell.none b{color:var(--ink-2);font-weight:500}
+.legend{font-size:.76rem;color:var(--ink-2);margin:8px 2px 0}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.rec{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:0}
+.rec .num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:var(--surface-2);border:1px solid var(--line)}
+.rec.done .num{background:var(--win);border-color:var(--win);color:#fff}
+.rec h3{margin:0 0 2px;font-size:.98rem}
+.rec p{margin:0 0 6px;color:var(--ink-2);font-size:.85rem}
+.rec .what{font-size:.78rem;font-weight:600;color:var(--ether)}
+.next{border-color:var(--ether);box-shadow:inset 0 0 0 1px var(--ether)}
+.next h2{font-family:"Cinzel",Georgia,serif;font-size:1rem;margin:0 0 8px}
+.section-title{font-size:.95rem;font-weight:700;margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.section-title span{font-size:.78rem;color:var(--ink-2);font-weight:600}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.badge{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;text-align:left;width:100%}
+.badge svg{flex:none;width:44px;height:44px}
+.badge b{display:block;font-size:.84rem;line-height:1.15}
+.badge small{display:block;font-size:.7rem;color:var(--ink-2);line-height:1.25;margin-top:2px}
+.badge .bar{height:5px;margin:5px 0 0}
+.badge.locked svg{opacity:.55}
+
+.play{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.play:last-child{border-bottom:0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%}
+.play .main{flex:1;min-width:0}
+.play .t{font-weight:600;font-size:.9rem}
+.play .m{font-size:.78rem;color:var(--ink-2)}
+.play .p{flex:none;font-size:.76rem;font-weight:700;color:var(--gold)}
+.icon-btn{border:0;background:none;color:var(--ink-2);font-size:1.05rem;padding:6px 8px;border-radius:8px}
+.empty{color:var(--ink-2);text-align:center;padding:24px 8px}
+.btn{border:1px solid var(--line);background:var(--surface-2);padding:12px;border-radius:12px;font-weight:600;width:100%;margin-top:8px}
+.btn.primary{background:var(--ether);border-color:var(--ether);color:var(--ether-ink)}
+
+label.f{display:block;font-size:.78rem;font-weight:600;color:var(--ink-2);margin:12px 0 5px}
+select,input[type=text],input[type=number]{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.diffs button,.res button,.chips button{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 4px;font-weight:600;font-size:.82rem}
+.diffs button[aria-pressed="true"]{border-color:transparent;color:var(--t-ink)}
+.diffs button[data-d="5"][aria-pressed="true"]{color:var(--t5-ink)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.res button[aria-pressed="true"][data-w="1"]{background:var(--win);border-color:var(--win);color:#fff}
+.res button[aria-pressed="true"][data-w="0"]{background:var(--loss);border-color:var(--loss);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:8px 12px;border-radius:999px}
+.chips button[aria-pressed="true"]{background:var(--ether);border-color:var(--ether);color:var(--ether-ink)}
+.hint{font-size:.74rem;color:var(--ink-2);margin-top:5px}
+.row2{display:grid;grid-template-columns:110px 1fr;gap:8px}
+.optbox{border-left:3px solid var(--ether);padding-left:10px;margin-top:6px}
+
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:5;width:min(560px,100%);pointer-events:none}
+.fab button{pointer-events:auto;width:100%;border:0;background:var(--ether);color:var(--ether-ink);font-weight:700;font-size:1.05rem;padding:16px;border-radius:14px;box-shadow:0 6px 20px rgba(40,30,120,.28)}
+.scrim{position:fixed;inset:0;background:rgba(10,12,22,.5);z-index:20;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .22s ease;max-width:560px;margin:0 auto}
+.sheet.open{transform:none}
+.scrim.open{display:block}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h2{font-family:"Cinzel",Georgia,serif;font-size:1.15rem;margin:0 0 4px}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.who svg{width:44px;height:44px;flex:none}
+.save{width:100%;margin-top:16px;border:0;background:var(--ether);color:var(--ether-ink);font-weight:700;padding:14px;border-radius:12px;font-size:1rem}
+.pips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
+.pip{border-radius:8px;padding:8px 2px;text-align:center;font-size:.64rem;font-weight:600;background:var(--empty);color:var(--ink-2)}
+.unlock{text-align:center;padding:8px 0}
+.unlock svg{width:96px;height:96px;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-150%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:.9rem;z-index:30;transition:transform .2s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.note{font-size:.8rem;color:var(--ink-2);margin:6px 2px}
+table.ref{width:100%;border-collapse:collapse;font-size:.82rem}
+table.ref td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ref td:first-child{font-weight:600;white-space:nowrap;padding-right:10px}
+@media (prefers-reduced-motion: reduce){.sheet,.toast{transition:none}.unlock svg{animation:none}}
+nav button{font-size:.76rem;padding:9px 1px}
+.hero .prof{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-weight:600;font-size:.82rem}
+.banner{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:.85rem}
+.banner b{color:var(--gold)}
+.banner button{flex:none;border:0;background:var(--gold);color:#1a1200;font-weight:700;border-radius:10px;padding:8px 12px}
+.quest{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.quest:last-child{border-bottom:0}
+.quest .ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:.8rem;font-weight:700}
+.quest.done .ck{background:var(--win);border-color:var(--win);color:#fff}
+.quest .main{flex:1;min-width:0;font-size:.88rem}
+.quest small{color:var(--ink-2);font-size:.74rem}
+.quest .pp{flex:none;font-size:.76rem;font-weight:700;color:var(--gold)}
+.lives{color:var(--loss);letter-spacing:2px}
+.stages{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:10px 0}
+.stages i{height:8px;border-radius:4px;background:var(--empty)}
+.stages i.ok{background:var(--win)}
+.stages i.cur{background:var(--ether)}
+.row-btns{display:flex;gap:8px}
+.row-btns .btn{margin-top:8px}
+.timer-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;border:0;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:10px 16px;font-size:.92rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+.hbar{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;padding:5px 0;font-size:.8rem;width:100%;border:0;background:none;text-align:left}
+.hbar .tr{height:12px;border-radius:6px;background:var(--empty);overflow:hidden}
+.hbar .tr i{display:block;height:100%;border-radius:6px}
+.hbar span:last-child{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto}
+.heat i{width:13px;height:13px;border-radius:3px;background:var(--empty)}
+.heat i.l1{background:color-mix(in srgb,var(--ether) 35%,var(--empty))}
+.heat i.l2{background:color-mix(in srgb,var(--ether) 65%,var(--empty))}
+.heat i.l3{background:var(--ether)}
+.chart svg{width:100%;height:auto;display:block}
+.mini{display:grid;grid-template-columns:1fr auto auto auto;gap:4px 12px;font-size:.82rem}
+.mini b{font-weight:600}
+.mini span{color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:140px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;color:inherit;resize:vertical}
+.setup-steps{padding-left:20px;margin:8px 0}
+.setup-steps li{font-size:.88rem;margin:6px 0}
+.rollcard{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px 0}
+.rollcard svg{width:56px;height:56px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ether);color:var(--ether-ink);margin:2px 4px 2px 0}
+.play .act{display:flex}
+.lb{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lb:last-child{border-bottom:0}
+.lb .pos{flex:none;width:28px;text-align:center;font-size:1.1rem;font-weight:700}
+.lb .main{flex:1;min-width:0}
+.lb .main b{display:block;font-size:.95rem}
+.lb .main small{font-size:.74rem;color:var(--ink-2)}
+.lb .pp{flex:none;font-weight:700;color:var(--gold);font-size:1rem}
+.lb.me .main b{color:var(--ether)}
+table.lbt td{text-align:center;white-space:nowrap}
+table.lbt td:first-child{text-align:left}
+table.lbt tr:first-child td{font-weight:700}
+table.lbt td.lead{color:var(--ether);font-weight:700}
+.linkbtn{border:0;background:none;color:var(--ether);font-weight:600;font-size:.78rem;padding:0}
+.stp{display:grid;grid-template-columns:1fr 44px 40px 44px;align-items:center;gap:6px;padding:4px 0}
+.stp span{font-size:.88rem;font-weight:600}
+.stp b{text-align:center;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.stp button{height:40px;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;font-size:1.2rem;font-weight:700}
+.calc-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.calc-total b{font-family:"Cinzel",Georgia,serif;font-size:1.6rem;color:var(--ether)}
+#fcalc{border-left:3px solid var(--ether);padding-left:10px;margin-top:8px}
+body{background:radial-gradient(900px 420px at 50% -160px,color-mix(in srgb,var(--ether) 22%,transparent),transparent 70%) no-repeat,var(--bg)}
+.hero img.logo{width:64px;height:64px;border-radius:16px;box-shadow:0 0 22px color-mix(in srgb,var(--ether) 45%,transparent)}
+.rank{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--ether) 35%,var(--line))}
+.rank .art{position:absolute;right:-18px;top:-18px;width:120px;height:120px;opacity:.16;pointer-events:none}
+.rank>*:not(.art){position:relative}
+.fab button{background:linear-gradient(135deg,var(--ether),color-mix(in srgb,var(--ether) 60%,#ffffff));box-shadow:0 6px 24px color-mix(in srgb,var(--ether) 40%,transparent)}
+.card.next{box-shadow:inset 0 0 0 1px var(--ether),0 0 24px color-mix(in srgb,var(--ether) 14%,transparent)}
+img.sig{display:block;border-radius:50%}
+.gm img.sig{flex:none;width:28px;height:28px}
+.who img.sig{width:46px;height:46px}
+.rec img.sig{width:40px;height:40px}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.themes button{border:2px solid transparent;background:none;padding:2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.7rem;font-weight:600;color:var(--ink-2)}
+.themes button img{width:100%;aspect-ratio:1;border-radius:14px}
+.themes button[aria-pressed="true"]{border-color:var(--ether);color:var(--ink)}
+.elrow{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}
+.elrow img{width:26px;height:26px;opacity:.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img class="logo" id="logo" alt="" src="img/dragon-all.png">
+    <div class="txt"><h1>Etchinstone Ledger</h1><div class="sub" id="status">Loading…</div></div>
+    <button class="prof" id="profBtn" aria-label="Switch player">Me ▾</button>
+  </div>
+  <div class="rank" id="rank"></div>
+  <nav role="tablist">
+    <button role="tab" data-tab="home" aria-selected="true">Home</button>
+    <button role="tab" data-tab="grid" aria-selected="false">Grid</button>
+    <button role="tab" data-tab="stats" aria-selected="false">Stats</button>
+    <button role="tab" data-tab="badges" aria-selected="false">Badges</button>
+    <button role="tab" data-tab="log" aria-selected="false">Log</button>
+    <button role="tab" data-tab="more" aria-selected="false">More</button>
+  </nav>
+  <section id="tab-home"></section>
+  <section id="tab-grid" hidden></section>
+  <section id="tab-stats" hidden></section>
+  <section id="tab-badges" hidden></section>
+  <section id="tab-log" hidden></section>
+  <section id="tab-more" hidden></section>
+</div>
+<button class="timer-pill" id="timerPill" hidden></button>
+<div class="fab"><button id="addBtn">＋ Log a play</button></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+(function(){
+const GUIDE=[
+ ["Company of Wizards","Northvale · solo · several elders at once",`<p>Each elder’s four cards replace four <em>different</em> base cards, so they never collide. Pick any two, three, or all four elders and swap in all of their cards at setup.</p><ul><li>Every elder’s Special Abilities stay active, and so do their weaknesses: Myth’s Pursuer, Noramir’s Unit payments, Volta’s colorless cards, Tempest’s fragility.</li><li>Each elder’s set is balanced against the cards it replaces, so overall difficulty barely changes. The puzzle gets wilder, not harder.</li><li>Recommended for experts. Siege allows any or all elders too.</li><li>In Return to Etchinstone, the alternate mage you face must be one who isn’t in your deck.</li></ul>`],
+ ["Challenge Mode","Solo · in hand · base game",`<p>Pick one or two Challenges at setup. The first keys off your dragon’s element; the second off its ally (Fire &amp; Lightning are allies, Water &amp; Shadow are allies). Cards of that element become that Challenge’s cards. You check them after Region 4, and failing gives penalties in the Final Battle.</p><ul><li><b>Crystals:</b> your lowest such card’s level is your Crystal count. You need four.</li><li><b>Guides:</b> every Guide card at a different level.</li><li><b>Focus:</b> every Focus card at the same level.</li><li><b>Corruption:</b> every Corruption card at Level 1.</li></ul><p><b>Options:</b> Quest of Balance (fail any Challenge and you lose), Hero’s Quest (all four Challenges, one per element), Schools (+2 to Enhanced Actions in the element of the first card you draw, −2 to the opposite element), Random (that first card’s element picks the Challenge).</p><p><b>Presets:</b> First Game (Crystals), Second Game (Crystals then Guides), Chrysalis (Corruption then Crystals vs Rodving), Razor (Focus then Guides with Quest of Balance), Quest of Corruption (Corruption only, with Schools, Quest of Balance, and Purify).</p>`],
+ ["Adventure Mode","Solo · base game + Northvale",`<p>An RPG layer. Cards matching your dragon’s element are your Reputation cards. At the start of an Action Phase you may take a Side Quest, which is the other Encounter with the same number: split your Hand into two Action Sets with no Reserve. Winning Side Quests earns Fame and Fame Spells. A Crystal on the Dragon Card can be Charged and Drained for special abilities. Your score is Reputation plus Power, where Power is the total level of your Fame Spells.</p><ul><li><b>Jack:</b> starts with the Crystal Charged; +1 Basic Actions, −1 Enhanced.</li><li><b>Ranger:</b> diverted Key Cards go to the bottom of the Deck; +1 Enhanced Move, −1 Enhanced Attack.</li><li><b>Knight:</b> your Armor has no element; +1 Enhanced Attack, −1 Enhanced Move.</li></ul><p><b>Achievements:</b> Crystal Quest (Charge the Crystal, never use it, +5), Monk (exactly 1 Power, +25), Villain (exactly 1 Reputation, +40). Optional rules: Schools and Corruption.</p>`],
+ ["Adventure Co-op","2 players (or 1 two-handed) · on the table",`<p>A Knight and a Ranger travel together. The Knight earns XP to upgrade Mage Cards; the Ranger earns Fame to recruit Allies. You Support and Bond through a shared Crystal. Surviving Allies add 4 points each.</p><ul><li><b>Lightning Co-op:</b> easier and quicker. No Fame or Allies; both players earn XP, plus one free Exchange per Encounter.</li><li><b>A Dark &amp; Stormy Night:</b> the first Encounter gets Ambush, Night Travel, and Storm.</li><li><b>Wounded:</b> the Knight discards a card, the Ranger downgrades one, and the Crystal starts Drained.</li><li><b>Gauntlet:</b> after you survive, fight another dragon. +10 points per extra dragon.</li><li><b>A Northvale Companion:</b> add an elder’s cards. Helping Hand lets you Donate their benefits to your partner.</li></ul><p>Achievement: <b>Fellowship</b>, Bond three times in one Region (+6).</p>`],
+ ["Minimalist Co-op","2 players (or 1 two-handed) · two decks",`<p>Two dragons team up. Each player runs their own deck: two base games, or base game plus Northvale. In the Final Battle you add Armor, Attack, Initiative, and Move across all Action Sets and face both dragons at once, so their MP and HP tiers add together. Players switch who holds the Reference Deck between Regions.</p>`],
+ ["Siege","Solo · base game + Siege",`<p>Defend the Tower instead of journeying. Add the four Besieged Mage Cards, start on the Gates structure, and draw five cards. Each turn you build a Move Set, used against the enemy’s Siege Attack and for Structure Actions (Repair, Upgrade, abilities), then an Attack Set against the enemy. There are no Journeys. The Final Battle is a Final Siege and then a dragon that casts Counterspells using your own cards.</p>`],
+ ["Return to Etchinstone","Siege variant · play the monsters",`<p>You lay siege to the Tower. Pick one of the four alternate Ether Mages as the Final Enemy, start at the Outer Walls region, and use the Siege Ladders structure. Everything else plays like Siege.</p>`],
+ ["Base alternate rules","Any mode",`<ul><li><b>Cavalier:</b> you cannot Fuse cards.</li><li><b>Glass Cannon:</b> armor matching the enemy’s attack element soaks 1 extra instead of double.</li></ul>`]
+];
+
+/* ================= game data ================= */
+const TIERS=["Casual","Easy","Normal","Hard","Impossible","Don’t Even Try It"];
+const TSHORT=["Casual","Easy","Normal","Hard","Imposs.","DET"];
+const TVAR=["--t0","--t1","--t2","--t3","--t4","--t5"];
+const TPTS=[1,2,4,7,11,16];
+const TSETUP=["Draw 5 Mage Cards and upgrade 4 of them to Level 3.","Draw 5 Mage Cards and upgrade 2 of them to Level 3.","Draw 5 Mage Cards and leave them as they are.","Draw 5 Mage Cards and downgrade 2 of them to Level 1.","Draw 5 Mage Cards and downgrade all 5 to Level 1.","Draw 7 Mage Cards and downgrade all 7 to Level 1."];
+const SETS=["Base","Northvale","Siege"];
+const SETVAR={Base:"--set-base",Northvale:"--set-nv",Siege:"--set-sg",Return:"--set-rte"};
+const MAGES=[
+  {k:"app",n:"Apprentice",tag:"Base deck",el:"--ether",d:"The 16-card base deck."},
+  {k:"vol",n:"Volta",tag:"Gray guild",el:"--shadow",d:"Stoic former blacksmith. Some cards have no element, so place them in the roles that power her abilities."},
+  {k:"myt",n:"Myth",tag:"Yellow guild",el:"--light",d:"Multi-element cards and Windwalker, but weaker Boosts and a Pursuer when Elemental Shift or Volatile isn’t your Element."},
+  {k:"nor",n:"Noramir",tag:"Blue guild",el:"--water",d:"Activate Units for bonuses, then pay them in XP or take damage. Weak with the wrong element."},
+  {k:"pro",n:"Tempest",tag:"Red guild",el:"--fire",d:"Combat specialist. Berserker turns damage into XP, but he struggles on Journeys."},
+  {k:"cow",n:"Company of Wizards",tag:"Multiple elders",el:"--ether",d:"More than one elder’s cards in the deck. Recommended for expert players."}
+];
+const LEGACY={bm1:"app",bm2:"app",bm3:"app",bm4:"app"};
+const ELDERS=["vol","myt","nor","pro"];
+const BOSSES=[
+  {k:"b1",n:"Vuurhast",set:"Base"},{k:"b2",n:"Rodving",set:"Base"},{k:"b3",n:"Helsang",set:"Base"},{k:"b4",n:"Grimroch",set:"Base"},
+  {k:"n1",n:"Festrun",set:"Northvale"},{k:"n2",n:"Myr",set:"Northvale"},{k:"n3",n:"Boren-Kal",set:"Northvale"},{k:"n4",n:"Klaig-Vasif",set:"Northvale"},
+  {k:"s1",n:"Myr, Bringer of Blight",set:"Siege"},{k:"s2",n:"Festrun, the Horned Flame",set:"Siege"},{k:"s3",n:"Siege Dragon 3",set:"Siege"},{k:"s4",n:"Siege Dragon 4",set:"Siege"}
+];
+const RTE=[{k:"r1",n:"Noramir, the Ancient One"},{k:"r2",n:"Volta (Return card)"},{k:"r3",n:"Myth (Return card)"},{k:"r4",n:"Tempest (Return card)"}];
+const MODES=[{k:"std",n:"Standard game"},{k:"chal",n:"Challenge Mode"},{k:"adv",n:"Adventure Mode"},{k:"aco",n:"Adventure Co-op"},{k:"mco",n:"Minimalist Co-op"},{k:"rte",n:"Return to Etchinstone"}];
+const MODS=[{k:"cav",n:"Cavalier",d:"You cannot Fuse cards."},{k:"glass",n:"Glass Cannon",d:"Matching armor soaks +1 instead of double."}];
+const CHALLENGES=["Crystals","Guides","Focus","Corruption"];
+const CHAL_RULES=["Quest of Balance","Hero’s Quest","Schools"];
+const PRESETS=["First Game","Second Game","Chrysalis","Razor","Quest of Corruption"];
+const CLASSES=["Jack","Ranger","Knight"];
+const ADV_RULES=["Schools","Corruption"];
+const ADV_ACH=["Crystal Quest","Monk","Villain"];
+const ACO_RULES=["Lightning Co-op","A Dark & Stormy Night","Wounded","Schools","A Northvale Companion"];
+const RANKS=[[0,"Apprentice"],[25,"Initiate"],[75,"Adept"],[175,"Ether Mage"],[350,"Elder"],[600,"Archmage"],[1000,"Defender of the Realm"]];
+const STAGES=[
+  {t:"The Road Begins",m:"app",b:"b1",d:2},
+  {t:"The Smith’s Trial",m:"vol",b:"b3",d:2},
+  {t:"The Socialite Takes Wing",m:"myt",b:"b4",d:2},
+  {t:"The Old Commander",m:"nor",b:"n4",d:2},
+  {t:"Temper in the Canyons",m:"pro",b:"n3",d:3},
+  {t:"No Shortcuts",m:"app",b:"n2",d:3,mods:["cav"]},
+  {t:"The Company Rides",m:"cow",b:"n1",d:3},
+  {t:"The Tower Besieged",m:"app",b:"s1",d:3},
+  {t:"The Horned Flame",m:"any",b:"s2",d:4,mods:["glass"]}
+];
+const RECS=[
+  {t:"First flight",p:"Learn the flow with the Dized tutorial open. Low stakes.",m:"app",b:"b1",d:0},
+  {t:"Meet Rodving",p:"The Fire dragon. Each dragon guards against different elements, so adjust your upgrades.",m:"app",b:"b2",d:2},
+  {t:"Earn your stripes",p:"Hard downgrades two starting cards. Time and damage start to bite.",m:"app",b:"b3",d:3},
+  {t:"Your first Challenge",p:"Challenge Mode’s First Game preset: just the Crystals Challenge.",m:"app",b:"b4",d:2,mode:"chal",opt:{challenges:["Crystals"],preset:"First Game"}},
+  {t:"Tempest’s temper",p:"Great in fights, weaker on Journeys. Berserker turns damage into XP.",m:"pro",b:"b4",d:2},
+  {t:"Volta’s discipline",p:"Colorless cards limit her ether actions, but the right placement hits hard.",m:"vol",b:"n4",d:2},
+  {t:"Noramir’s guard",p:"Activate Units when you can. Just budget the XP to pay them.",m:"nor",b:"n2",d:2},
+  {t:"Myth takes flight",p:"Flexible elements and Windwalker. Watch for her Pursuer.",m:"myt",b:"n3",d:2},
+  {t:"Pick a Class",p:"Adventure Mode: build Reputation, earn Fame Spells. Needs Northvale too.",m:"app",b:"b2",d:2,mode:"adv",opt:{cls:"Knight"}},
+  {t:"The Company assembles",p:"All four elders at once. Expect wild combos.",m:"cow",b:"n1",d:2},
+  {t:"Hold the Gates",p:"Siege: two Action Sets a turn, a Structure to defend, Counterspells. Drop to Easy to learn it.",m:"app",b:"s1",d:1},
+  {t:"Play the monsters",p:"Return to Etchinstone: Outer Walls region, Siege Ladders structure.",m:"app",b:"r1",d:2,mode:"rte"},
+  {t:"Chrysalis",p:"Moderate preset: Corruption then Crystals, against Rodving.",m:"app",b:"b2",d:2,mode:"chal",opt:{challenges:["Corruption","Crystals"],preset:"Chrysalis"}},
+  {t:"Festrun on Hard",p:"Often called the toughest Northvale dragon.",m:"app",b:"n1",d:3},
+  {t:"Don’t Even Try It",p:"Seven starting cards at level 1. Pick a pairing you’ve beaten on Impossible.",m:"app",b:"b1",d:5}
+];
+
+/* ================= state & helpers ================= */
+let plays=[], names={mages:{},bosses:{},rte:{}}, tab="home", setFilter="Base", store=null;
+let players=[], profile="me", dnotes={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mKey=k=>LEGACY[k]||k;
+const mName=k=>k==="any"?"Any mage":((names.mages||{})[k]||MAGES.find(x=>x.k===k)?.n||k);
+const bName=k=>k&&k.startsWith("r")?((names.rte||{})[k]||RTE.find(x=>x.k===k)?.n||k):((names.bosses||{})[k]||BOSSES.find(x=>x.k===k)?.n||k);
+const bSet=k=>k&&k.startsWith("r")?"Return":BOSSES.find(x=>x.k===k)?.set||"Base";
+const modeName=k=>MODES.find(x=>x.k===k)?.n||"Standard game";
+const pName=id=>players.find(x=>x.id===id)?.name||"Player";
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const newId=(p="p")=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmtDate=at=>new Date(at).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const fmtMin=m=>m>=60?`${Math.floor(m/60)}h ${Math.round(m%60)}m`:`${Math.round(m)}m`;
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function rngFrom(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
+  return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296;};}
+function weekKey(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const y=d.getUTCFullYear();const w=Math.ceil(((d-Date.UTC(y,0,1))/864e5+1)/7);return y+"-W"+String(w).padStart(2,"0");}
+const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
+/* ================= original emblem art ================= */
+const THEMES=[["all","All four"],["fire","Fire"],["water","Water"],["lightning","Lightning"],["shadow","Shadow"]];
+const THEMEHEX={all:"#b48cff",fire:"#ff6b3d",water:"#3fb0ff",lightning:"#ffc83d",shadow:"#a66bff"};
+let theme=lsGet("doe_theme","all");
+function applyTheme(){document.documentElement.dataset.el=theme;const l=$("#logo");if(l)l.src=`img/dragon-${theme}.png`;
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#0b0c11";}
+const ELIMG={pro:"fire",nor:"water",myt:"lightning"};
+function sigil(k){
+  if(ELIMG[k])return `<img class="sig" src="img/el-${ELIMG[k]}.png" alt="">`;
+  if(k==="cow")return `<img class="sig" src="img/dragon-all.png" alt="" style="border-radius:22%">`;
+  const m=MAGES.find(x=>x.k===k)||MAGES[0];const c=`var(${m.el})`;
+  const glyph={
+    app:`<path d="M13 30V15h3v-3h2v3h4v-3h2v3h3v15z" fill="currentColor"/><path d="M18 30v-5a2 2 0 0 1 4 0v5" fill="var(--surface)"/>`,
+    vol:`<path d="M12 15l7-4 3 5-7 4z" fill="currentColor"/><path d="M18 17l9 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`,
+    myt:`<path d="M22 9l-9 13h6l-3 10 10-14h-6z" fill="currentColor"/>`,
+    nor:`<path d="M20 9c4 6 7 10 7 14a7 7 0 0 1-14 0c0-4 3-8 7-14z" fill="currentColor"/><path d="M17 24a3 3 0 0 0 3 3" stroke="var(--surface)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+    pro:`<path d="M20 8c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 3 5-1-4 0-8 1-12z" fill="currentColor"/>`,
+    cow:`<circle cx="15" cy="15" r="3.6" fill="var(--fire)"/><circle cx="25" cy="15" r="3.6" fill="var(--water)"/><circle cx="15" cy="25" r="3.6" fill="var(--shadow)"/><circle cx="25" cy="25" r="3.6" fill="var(--light)"/>`
+  }[m.k]||"";
+  return `<svg viewBox="0 0 40 40" aria-hidden="true" style="color:${c}"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="20" cy="20" r="15" fill="currentColor" opacity=".12"/>${glyph}</svg>`;
+}
+function crest(k){
+  const set=bSet(k);const c=`var(${SETVAR[set]})`;
+  if(set==="Return")return `<svg viewBox="0 0 40 40" aria-hidden="true" style="color:${c}"><circle cx="20" cy="20" r="15" fill="currentColor" opacity=".15"/><path d="M14 30l6-20 6 20M16 24h8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="2.5" fill="currentColor"/></svg>`;
+  const idx=(parseInt(k.slice(1),10)||1)-1;
+  const horns=["M14 13l-3-6 6 4","M14 13l-5-3 6 0","M15 12l-1-7 4 6","M14 13l-6-1 6-2"][idx%4];
+  const extra=set==="Northvale"?`<path d="M7 31l3-3 3 3 3-3 3 3" stroke="currentColor" stroke-width="1.4" fill="none" opacity=".6"/>`:set==="Siege"?`<path d="M26 30v-5h2v2h2v-2h2v5z" fill="currentColor" opacity=".55"/>`:"";
+  return `<svg viewBox="0 0 40 40" aria-hidden="true" style="color:${c}"><path d="M6 24c3-7 8-11 14-12l6-3 2 4 6 1-2 4 4 3-6 1c-2 5-7 8-13 8-4 0-8-2-11-6z" fill="currentColor" opacity=".9"/><path d="${horns}" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="16" r="1.5" fill="var(--surface)"/><path d="M30 22l4 1" stroke="var(--surface)" stroke-width="1.2"/>${extra}</svg>`;
+}
+const GROUPCOL={Journey:"--set-base",Mastery:"--ether","Campaign & quests":"--set-sg","Alternate rules":"--shadow","Challenge Mode":"--fire","Adventure Mode":"--set-rte","Co-op":"--water",Dedication:"--gold"};
+function medal(b,got,frac){
+  const c=got?`var(${GROUPCOL[b.g]||"--ether"})`:"var(--ink-2)";
+  const r=19,circ=2*Math.PI*r,off=circ*(1-(frac||0));
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 30l-4 15 6-3 4 5 3-14M32 30l4 15-6-3-4 5-3-14" fill="${c}" opacity="${got?.55:.25}"/><circle cx="24" cy="21" r="17" fill="${got?c:"var(--empty)"}"/>${got?"":`<circle cx="24" cy="21" r="${r}" fill="none" stroke="var(--line)" stroke-width="2.5"/><circle cx="24" cy="21" r="${r}" fill="none" stroke="var(--ether)" stroke-width="2.5" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 24 21)" stroke-linecap="round"/>`}<circle cx="24" cy="21" r="12.5" fill="none" stroke="${got?"var(--surface)":"var(--line)"}" stroke-width="1" opacity=".7"/><text x="24" y="26" text-anchor="middle" font-size="14" font-family="Figtree,system-ui,sans-serif" font-weight="700" fill="${got?"var(--surface)":"var(--ink-2)"}">${esc(b.ic)}</text></svg>`;
+}
+
+/* ================= storage (this device) ================= */
+const store_={
+  start(cb){plays=lsGet("doe_plays",[]);names=lsGet("doe_names",{mages:{},bosses:{},rte:{}});
+    players=lsGet("doe_players",[{id:"me",name:"Me"}]);if(!players.length)players=[{id:"me",name:"Me"}];
+    profile=lsGet("doe_profile","me");if(!players.some(p=>p.id===profile))profile=players[0].id;
+    dnotes=lsGet("doe_dnotes",{});cb();},
+  async add(p){plays=[...plays.filter(x=>x.id!==p.id),p];lsSet("doe_plays",plays);},
+  async del(id){plays=plays.filter(p=>p.id!==id);lsSet("doe_plays",plays);},
+  async saveNames(n){names=n;lsSet("doe_names",n);},
+  savePlayers(){lsSet("doe_players",players);lsSet("doe_profile",profile);},
+  saveNotes(){lsSet("doe_dnotes",dnotes);}
+};
+store=store_;
+function setStatus(t){$("#status").textContent=t;}
+
+/* ================= derived data ================= */
+function norm(p){
+  let mode=p.mode||"std",opt={challenges:[],rules:[],preset:"",cls:"",ach:[],gauntlet:0,b2:"",...(p.opt||{})};
+  if(mode==="lco"){mode="aco";opt.rules=[...new Set([...(opt.rules||[]),"Lightning Co-op"])];}
+  return {...p,m:mKey(p.m),mode,mods:p.mods||[],opt,d:+p.d||0,w:!!p.w,pl:Array.isArray(p.pl)&&p.pl.length?p.pl:["me"]};
+}
+function allFor(pid){return plays.map(norm).filter(p=>p.pl.includes(pid)).sort((a,b)=>a.at.localeCompare(b.at));}
+function all(){return allFor(profile);}
+function pairStats(P){
+  const map={};
+  for(const p of P){if(p.mode==="rte")continue;
+    const key=p.m+"|"+p.b,s=map[key]||(map[key]={n:0,best:-1,wins:[0,0,0,0,0,0]});
+    s.n++;if(p.w){s.wins[p.d]++;if(p.d>s.best)s.best=p.d;}}
+  return map;
+}
+function playPoints(P){
+  const seen=new Set(),pts={};let total=0;
+  for(const p of P){
+    if(!p.w){pts[p.id]=0;continue;}
+    let v=TPTS[p.d]+3*p.mods.length;
+    const key=p.mode+"|"+p.m+"|"+p.b+"|"+p.d;
+    if(!seen.has(key)){v+=5;seen.add(key);}
+    v+={chal:3,adv:3,aco:2,mco:2,rte:5}[p.mode]||0;
+    if(p.mode==="chal")v+=2*(p.opt.challenges||[]).length+((p.opt.rules||[]).includes("Quest of Balance")?3:0)+((p.opt.rules||[]).includes("Hero’s Quest")?6:0);
+    v+=5*(+p.opt.gauntlet||0);
+    if(p.rolled)v+=2;
+    pts[p.id]=v;total+=v;
+  }
+  return {total,pts};
+}
+/* ---- weekly quests ---- */
+const QT=[
+  r=>{const e=pick(r,ELDERS),t=pick(r,[2,3]);return {t:`Win with ${mName(e)} on ${TIERS[t]} or harder`,f:W=>[W.some(p=>p.m===e&&p.d>=t&&p.mode!=="rte")?1:0,1],s:{m:e,b:pick(r,["b1","b2","b3","b4","n4"]),d:t}};},
+  r=>{const b=pick(r,BOSSES.filter(x=>x.set!=="Siege")),t=pick(r,[2,3]);return {t:`Beat ${bName(b.k)} on ${TIERS[t]} or harder`,f:W=>[W.some(p=>p.b===b.k&&p.d>=t)?1:0,1],s:{m:"app",b:b.k,d:t}};},
+  r=>({t:"Win 2 games with an alternate rule",f:W=>[Math.min(2,W.filter(p=>p.mods.length).length),2]}),
+  r=>({t:"Play 3 games",f:(W,P)=>[Math.min(3,P.length),3]}),
+  r=>{const md=pick(r,["chal","adv"]);return {t:`Win a ${modeName(md)} game`,f:W=>[W.some(p=>p.mode===md)?1:0,1],s:{m:"app",b:"b2",d:2,mode:md,opt:md==="chal"?{challenges:["Crystals"],preset:"First Game"}:{cls:"Knight"}}};},
+  r=>({t:"Win against a Siege dragon",f:W=>[W.some(p=>bSet(p.b)==="Siege")?1:0,1],s:{m:"app",b:pick(r,["s1","s2"]),d:2}}),
+  r=>({t:"Win 2 different pairings",f:W=>[Math.min(2,new Set(W.filter(p=>p.mode!=="rte").map(p=>p.m+p.b)).size),2]}),
+  r=>({t:"Win a rolled game",f:W=>[W.some(p=>p.rolled)?1:0,1]})
+];
+const QPTS=15,QALL=10;
+function questsFor(key){const r=rngFrom("quests"+key);const idx=QT.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return idx.slice(0,3).map(i=>QT[i](rngFrom(key+":"+i)));}
+function questProgress(key,P){const Pw=P.filter(p=>weekKey(new Date(p.at))===key),Ww=Pw.filter(p=>p.w);
+  return questsFor(key).map(q=>{const [n,of]=q.f(Ww,Pw);return {...q,n,of,done:n>=of};});}
+function questBonus(P){let total=0,done=0,full=0;const weeks=new Set(P.map(p=>weekKey(new Date(p.at))));
+  for(const k of weeks){const qs=questProgress(k,P),c=qs.filter(q=>q.done).length;total+=c*QPTS+(c===3?QALL:0);done+=c;if(c===3)full++;}
+  return {total,done,full};}
+/* ---- campaign ---- */
+const meets=(st,p)=>p.mode!=="rte"&&p.b===st.b&&p.d>=st.d&&(st.m==="any"||p.m===st.m)&&(st.mods||[]).every(x=>p.mods.includes(x));
+function runState(run,P){
+  let stage=0,losses=0,ended=false,won=false;
+  for(const p of P.filter(x=>x.camp===run)){if(ended)break;
+    if(p.w&&meets(STAGES[stage],p)){stage++;if(stage>=STAGES.length){ended=true;won=true;}}
+    else if(!p.w){losses++;if(losses>=2)ended=true;}}
+  return {run,stage,losses,ended,won};
+}
+function allRuns(P){return [...new Set(P.filter(p=>p.camp).map(p=>p.camp))].map(r=>runState(r,P));}
+function campBonus(P){let t=0;for(const r of allRuns(P))if(r.won)t+=50+(r.losses===0?25:0);return t;}
+const campKey=()=>"doe_camp_run_"+profile;
+function currentRun(P){const id=lsGet(campKey(),null);return id?runState(id,P):null;}
+
+function totals(P){const pp=playPoints(P),qb=questBonus(P),cb=campBonus(P);return {total:pp.total+qb.total+cb,pts:pp.pts,qb,cb};}
+function rankOf(total){let i=0;for(let j=0;j<RANKS.length;j++)if(total>=RANKS[j][0])i=j;return {i,name:RANKS[i][1],next:RANKS[i+1]};}
+
+/* ================= badges ================= */
+function ctxOf(P){
+  const W=P.filter(p=>p.w),S=pairStats(P);
+  const beat=(b,min=0)=>Object.keys(S).some(k=>k.endsWith("|"+b)&&S[k].best>=min);
+  const pairsWon=Object.values(S).filter(s=>s.best>=0).length;
+  let streak=0,best=0;for(const p of P){if(p.w){streak++;best=Math.max(best,streak);}else streak=0;}
+  let comeback=false;const losses={};
+  for(const p of P){const k=p.mode+"|"+p.m+"|"+p.b;if(p.w){if((losses[k]||0)>=3)comeback=true;losses[k]=0;}else losses[k]=(losses[k]||0)+1;}
+  const topScore=Math.max(0,...W.map(p=>+p.s||0));
+  const minutes=P.reduce((a,p)=>a+(+p.min||0),0);
+  const days=new Set(P.map(p=>dayKey(new Date(p.at))));let dstreak=0,dbest=0,prev=null;
+  [...days].sort().forEach(k=>{const d=new Date(k+"T12:00:00");if(prev&&(d-prev)/864e5<1.5)dstreak++;else dstreak=1;dbest=Math.max(dbest,dstreak);prev=d;});
+  return {P,W,S,beat,pairsWon,bestStreak:best,comeback,topScore,qb:questBonus(P),runs:allRuns(P),minutes,dayStreak:dbest,partners:new Set(P.flatMap(p=>p.pl).filter(x=>x!==profile)).size};
+}
+const cnt=(a,f)=>a.filter(f).length;
+const BADGES=[
+  {id:"first",g:"Journey",ic:"✦",n:"First Flight",d:"Win any game.",f:c=>[c.W.length?1:0,1]},
+  {id:"base4",g:"Journey",ic:"🜂",n:"Dragonslayer",d:"Beat all four base dragons.",f:c=>[cnt(BOSSES.filter(b=>b.set==="Base"),b=>c.beat(b.k)),4]},
+  {id:"nv4",g:"Journey",ic:"❄",n:"Greater Hunter",d:"Beat all four Northvale dragons.",f:c=>[cnt(BOSSES.filter(b=>b.set==="Northvale"),b=>c.beat(b.k)),4]},
+  {id:"sg4",g:"Journey",ic:"♜",n:"Tower Defender",d:"Win against all four Siege dragons.",f:c=>[cnt(BOSSES.filter(b=>b.set==="Siege"),b=>c.beat(b.k)),4]},
+  {id:"unbreached",g:"Journey",ic:"⛨",n:"Unbreached",d:"Win a Siege without your Structure losing an HP Level.",f:c=>[c.W.some(p=>p.opt.ach.includes("Unbreached"))?1:0,1]},
+  {id:"rte1",g:"Journey",ic:"↺",n:"Monster’s Return",d:"Win Return to Etchinstone.",f:c=>[c.W.some(p=>p.mode==="rte")?1:0,1]},
+  {id:"rte4",g:"Journey",ic:"⟲",n:"Homecoming",d:"Win Return to Etchinstone against all four alternate mages.",f:c=>[cnt(RTE,r=>c.W.some(p=>p.mode==="rte"&&p.b===r.k)),4]},
+  {id:"elders",g:"Mastery",ic:"✧",n:"Elder Council",d:"Win with Volta, Myth, Noramir, and Tempest.",f:c=>[cnt(ELDERS,m=>c.W.some(p=>p.m===m&&p.mode!=="rte")),4]},
+  {id:"company",g:"Mastery",ic:"⁂",n:"A Company of Wizards",d:"Win with multiple elders in the deck.",f:c=>[c.W.some(p=>p.m==="cow")?1:0,1]},
+  {id:"pair18",g:"Mastery",ic:"¼",n:"Cartographer",d:"Win 18 of the 72 mage-and-dragon pairings.",f:c=>[c.pairsWon,18]},
+  {id:"pair36",g:"Mastery",ic:"½",n:"Half the Realm",d:"Win 36 of the 72 pairings.",f:c=>[c.pairsWon,36]},
+  {id:"pair72",g:"Mastery",ic:"◉",n:"Every Pairing",d:"Win all 72 pairings.",f:c=>[c.pairsWon,72]},
+  {id:"hard12",g:"Mastery",ic:"⚔",n:"The Hard Road",d:"Beat all 12 dragons on Hard or harder.",f:c=>[cnt(BOSSES,b=>c.beat(b.k,3)),12]},
+  {id:"imp12",g:"Mastery",ic:"☠",n:"Impossible Dozen",d:"Beat all 12 dragons on Impossible or harder.",f:c=>[cnt(BOSSES,b=>c.beat(b.k,4)),12]},
+  {id:"det1",g:"Mastery",ic:"∞",n:"Don’t Even Try It",d:"Win any game on the hardest setting.",f:c=>[c.W.some(p=>p.d===5)?1:0,1]},
+  {id:"det12",g:"Mastery",ic:"♛",n:"Legend of Vale",d:"Beat all 12 dragons on Don’t Even Try It.",f:c=>[cnt(BOSSES,b=>c.beat(b.k,5)),12]},
+  {id:"camp1",g:"Campaign & quests",ic:"⚜",n:"Conqueror of Vale",d:"Finish the Conquest of Vale campaign.",f:c=>[c.runs.some(r=>r.won)?1:0,1]},
+  {id:"camp0",g:"Campaign & quests",ic:"♔",n:"Flawless Conquest",d:"Finish the campaign without a single loss.",f:c=>[c.runs.some(r=>r.won&&r.losses===0)?1:0,1]},
+  {id:"campstage",g:"Campaign & quests",ic:"➚",n:"Halfway to the Tear",d:"Reach stage 5 of a campaign.",f:c=>[Math.min(4,Math.max(0,...c.runs.map(r=>r.stage))),4]},
+  {id:"quest3",g:"Campaign & quests",ic:"✓",n:"Quester",d:"Complete 3 weekly quests.",f:c=>[Math.min(3,c.qb.done),3]},
+  {id:"quest12",g:"Campaign & quests",ic:"☑",n:"Quest Master",d:"Complete 12 weekly quests.",f:c=>[Math.min(12,c.qb.done),12]},
+  {id:"questfull",g:"Campaign & quests",ic:"★",n:"Full Week",d:"Complete all three quests in one week.",f:c=>[c.qb.full?1:0,1]},
+  {id:"rolled",g:"Campaign & quests",ic:"⚂",n:"Fate’s Choice",d:"Win a game from Roll a game.",f:c=>[c.W.some(p=>p.rolled)?1:0,1]},
+  {id:"rolled10",g:"Campaign & quests",ic:"⚅",n:"Trust the Dice",d:"Win 10 rolled games.",f:c=>[Math.min(10,c.W.filter(p=>p.rolled).length),10]},
+  {id:"cav",g:"Alternate rules",ic:"⊘",n:"Cavalier",d:"Win without Fusing cards.",f:c=>[c.W.some(p=>p.mods.includes("cav"))?1:0,1]},
+  {id:"glass",g:"Alternate rules",ic:"◇",n:"Glass Cannon",d:"Win with Glass Cannon.",f:c=>[c.W.some(p=>p.mods.includes("glass"))?1:0,1]},
+  {id:"both",g:"Alternate rules",ic:"⬢",n:"Glass Cavalry",d:"Win with both alternate rules.",f:c=>[c.W.some(p=>p.mods.length===2)?1:0,1]},
+  {id:"bothhard",g:"Alternate rules",ic:"⬣",n:"Iron Discipline",d:"Win with both alternate rules on Hard or harder.",f:c=>[c.W.some(p=>p.mods.length===2&&p.d>=3)?1:0,1]},
+  {id:"bothall",g:"Alternate rules",ic:"⬡",n:"No Shortcuts",d:"Beat all 12 dragons with both alternate rules.",f:c=>[cnt(BOSSES,b=>c.W.some(p=>p.b===b.k&&p.mods.length===2)),12]},
+  {id:"chal1",g:"Challenge Mode",ic:"⚑",n:"Challenger",d:"Win a Challenge Mode game.",f:c=>[c.W.some(p=>p.mode==="chal")?1:0,1]},
+  {id:"chal4",g:"Challenge Mode",ic:"✠",n:"Four Trials",d:"Win with each Challenge: Crystals, Guides, Focus, Corruption.",f:c=>[cnt(CHALLENGES,x=>c.W.some(p=>p.mode==="chal"&&p.opt.challenges.includes(x))),4]},
+  {id:"qob",g:"Challenge Mode",ic:"⚖",n:"Quest of Balance",d:"Win with Quest of Balance.",f:c=>[c.W.some(p=>p.mode==="chal"&&p.opt.rules.includes("Quest of Balance"))?1:0,1]},
+  {id:"hero",g:"Challenge Mode",ic:"✪",n:"Hero’s Quest",d:"Win with all four Challenges at once.",f:c=>[c.W.some(p=>p.mode==="chal"&&p.opt.rules.includes("Hero’s Quest"))?1:0,1]},
+  {id:"presets",g:"Challenge Mode",ic:"☰",n:"By the Book",d:"Win all five presets.",f:c=>[cnt(PRESETS,x=>c.W.some(p=>p.mode==="chal"&&p.opt.preset===x)),5]},
+  {id:"adv1",g:"Adventure Mode",ic:"⛰",n:"Adventurer",d:"Win an Adventure Mode game.",f:c=>[c.W.some(p=>p.mode==="adv")?1:0,1]},
+  {id:"classes",g:"Adventure Mode",ic:"♞",n:"Every Class",d:"Win as a Jack, a Ranger, and a Knight.",f:c=>[cnt(CLASSES,x=>c.W.some(p=>p.mode==="adv"&&p.opt.cls===x)),3]},
+  {id:"crystal",g:"Adventure Mode",ic:"◈",n:"Crystal Quest",d:"Official achievement: Charge the Crystal, then never use it.",f:c=>[c.W.some(p=>p.opt.ach.includes("Crystal Quest"))?1:0,1]},
+  {id:"monk",g:"Adventure Mode",ic:"☯",n:"Monk",d:"Official achievement: finish with exactly 1 Power.",f:c=>[c.W.some(p=>p.opt.ach.includes("Monk"))?1:0,1]},
+  {id:"villain",g:"Adventure Mode",ic:"☾",n:"Villain",d:"Official achievement: finish with exactly 1 Reputation.",f:c=>[c.W.some(p=>p.opt.ach.includes("Villain"))?1:0,1]},
+  {id:"coop",g:"Co-op",ic:"⚭",n:"Partners",d:"Win any co-op game.",f:c=>[c.W.some(p=>p.mode==="aco"||p.mode==="mco")?1:0,1]},
+  {id:"family",g:"Co-op",ic:"♥",n:"Family Game Night",d:"Win a co-op game with another player profile.",f:c=>[c.W.some(p=>(p.mode==="aco"||p.mode==="mco")&&p.pl.length>1)?1:0,1]},
+  {id:"fellowship",g:"Co-op",ic:"⚯",n:"Fellowship",d:"Official achievement: Bond three times in one Region.",f:c=>[c.W.some(p=>p.opt.ach.includes("Fellowship"))?1:0,1]},
+  {id:"twin",g:"Co-op",ic:"⚔",n:"Twin Terrors",d:"Win Minimalist Co-op against two dragons.",f:c=>[c.W.some(p=>p.mode==="mco")?1:0,1]},
+  {id:"gauntlet",g:"Co-op",ic:"⚡",n:"Into the Gauntlet",d:"Defeat at least one extra dragon in the Gauntlet.",f:c=>[c.W.some(p=>(+p.opt.gauntlet||0)>=1)?1:0,1]},
+  {id:"gauntlet3",g:"Co-op",ic:"⚜",n:"All Four",d:"Defeat all four dragons in one Gauntlet.",f:c=>[c.W.some(p=>(+p.opt.gauntlet||0)>=3)?1:0,1]},
+  {id:"wounded",g:"Co-op",ic:"✚",n:"Walking Wounded",d:"Win Adventure Co-op with Wounded.",f:c=>[c.W.some(p=>p.mode==="aco"&&p.opt.rules.includes("Wounded"))?1:0,1]},
+  {id:"p10",g:"Dedication",ic:"10",n:"Regular",d:"Log 10 plays.",f:c=>[c.P.length,10]},
+  {id:"p50",g:"Dedication",ic:"50",n:"Devoted",d:"Log 50 plays.",f:c=>[c.P.length,50]},
+  {id:"p100",g:"Dedication",ic:"100",n:"Centurion",d:"Log 100 plays.",f:c=>[c.P.length,100]},
+  {id:"hours10",g:"Dedication",ic:"⏱",n:"Time Well Spent",d:"Log 10 hours of timed play.",f:c=>[Math.min(600,Math.round(c.minutes)),600]},
+  {id:"days5",g:"Dedication",ic:"📅",n:"Five-Day Streak",d:"Play on five days in a row.",f:c=>[Math.min(5,c.dayStreak),5]},
+  {id:"streak3",g:"Dedication",ic:"3×",n:"On a Roll",d:"Win three games in a row.",f:c=>[Math.min(c.bestStreak,3),3]},
+  {id:"streak5",g:"Dedication",ic:"5×",n:"Unstoppable",d:"Win five games in a row.",f:c=>[Math.min(c.bestStreak,5),5]},
+  {id:"comeback",g:"Dedication",ic:"↑",n:"Never Give Up",d:"Win a setup after losing it three times in a row.",f:c=>[c.comeback?1:0,1]},
+  {id:"score40",g:"Dedication",ic:"40",n:"High Scorer",d:"Win with a score of 40 or more.",f:c=>[c.topScore>=40?1:0,1]},
+  {id:"score50",g:"Dedication",ic:"50",n:"Master Scorer",d:"Win with a score of 50 or more.",f:c=>[c.topScore>=50?1:0,1]}
+];
+function badgeState(P){const c=ctxOf(P);return BADGES.map(b=>{const [n,of]=b.f(c);return {...b,n_:Math.min(n,of),of,got:n>=of};});}
+
+/* ================= render ================= */
+function render(){
+  const P=all(),T=totals(P),R=rankOf(T.total);
+  const lo=RANKS[R.i][0],hi=R.next?R.next[0]:lo,frac=R.next?(T.total-lo)/(hi-lo):1;
+  const bs=badgeState(P),got=bs.filter(b=>b.got).length;
+  $("#profBtn").textContent=pName(profile)+" ▾";
+  $("#rank").innerHTML=`<img class="art" src="img/dragon-${theme}.png" alt=""><div class="row"><span class="title">${esc(R.name)}</span><span class="pts">${T.total} pts · ${got}/${BADGES.length} badges</span></div><div class="bar"><i style="width:${Math.round(frac*100)}%"></i></div><small>${R.next?`${hi-T.total} pts to ${esc(R.next[1])}`:"Highest rank reached. The realm is safe."}</small>`;
+  ({home:renderHome,grid:renderGrid,stats:renderStats,badges:renderBadges,log:renderLog,more:renderMore})[tab](P,T,bs);
+  paintTimer();
+}
+function suggestNext(P,S){
+  const recent=[...P].reverse().filter(p=>p.mode!=="rte");
+  for(const p of recent){const s=S[p.m+"|"+p.b];if(s&&s.best<5)return s.best>=0?{m:p.m,b:p.b,d:s.best+1,why:`You’ve beaten this on ${TIERS[s.best]}. Step up one level.`}:{m:p.m,b:p.b,d:p.d,why:"Not beaten yet. Same setup, another try."};}
+  if(!P.length)return {m:"app",b:"b1",d:0,why:"Start here: the base deck on Casual."};
+  for(const b of BOSSES)for(const m of MAGES)if(!S[m.k+"|"+b.k])return {m:m.k,b:b.k,d:2,why:"A pairing you’ve never played."};
+  return null;
+}
+const cfgAttr=c=>esc(JSON.stringify({m:c.m,b:c.b,d:c.d,mode:c.mode||"std",opt:c.opt||{},mods:c.mods||[],camp:c.camp||null,rolled:!!c.rolled}));
+function recBtn(r,inner,cls){return `<button class="rec${cls||""}" data-setup='${cfgAttr(r)}'>${inner}</button>`;}
+function renderHome(P,T,bs){
+  const S=pairStats(P),W=P.filter(p=>p.w);
+  let streak=0;for(let i=P.length-1;i>=0&&P[i].w;i--)streak++;
+  let h="";
+  const since=plays.length-lsGet("doe_lastBackupN",0);
+  if(since>=10)h+=`<div class="banner"><span style="flex:1"><b>Back up your log.</b> ${since} plays since your last backup. Your data lives only on this phone.</span><button id="expJson">Back up</button></div>`;
+  h+=`<div class="stats"><div class="stat"><b>${P.length}</b><small>Plays</small></div><div class="stat"><b>${W.length}</b><small>Wins</small></div><div class="stat"><b>${P.length?Math.round(W.length/P.length*100):0}%</b><small>Win rate</small></div><div class="stat"><b>${streak}</b><small>Streak</small></div></div>`;
+  const nx=suggestNext(P,S);
+  if(nx)h+=`<div class="card next"><h2>Up next</h2>${recBtn(nx,`<span style="flex:none;width:40px">${sigil(nx.m)}</span><div><h3>${esc(mName(nx.m))} vs ${esc(bName(nx.b))}</h3><p>${esc(nx.why)}</p><span class="what">${esc(TIERS[nx.d])}. Tap to set up.</span></div>`)}
+    <button class="btn" id="rollBtn">⚂ Roll a game</button></div>`;
+  // quests
+  const wk=weekKey(new Date()),qs=questProgress(wk,P),qd=qs.filter(q=>q.done).length;
+  h+=`<div class="section-title">This week’s quests<span>${qd}/3 · resets Monday</span></div><div class="card" style="padding:6px 14px">`+qs.map(q=>`<div class="quest${q.done?" done":""}"><span class="ck">${q.done?"✓":""}</span><div class="main">${esc(q.t)}${q.of>1?`<br><small>${Math.min(q.n,q.of)}/${q.of}</small>`:""}</div><span class="pp">+${QPTS}</span>${q.s&&!q.done?`<button class="icon-btn" data-setup='${cfgAttr(q.s)}' aria-label="Set up a game for this quest">▶</button>`:""}</div>`).join("")+`${qd===3?`<p class="note">All three done: +${QALL} bonus.</p>`:""}</div>`;
+  // campaign
+  h+=campaignCard(P);
+  if(players.length>1)h+=leaderboardHtml(true);
+  const close=bs.filter(b=>!b.got&&b.n_>0).sort((a,b)=>b.n_/b.of-a.n_/a.of).slice(0,3);
+  if(close.length)h+=`<div class="section-title">Almost there</div><div class="badges">${close.map(badgeHtml).join("")}</div>`;
+  h+=`<div class="section-title">Suggested path</div>`;
+  RECS.forEach((r,i)=>{const won=W.some(p=>p.m===r.m&&p.b===r.b&&p.d>=r.d&&p.mode===(r.mode||"std"));
+    h+=`<div class="card">${recBtn(r,`<span class="num">${won?"✓":i+1}</span><div><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p><span class="what">${r.mode&&r.mode!=="std"?esc(modeName(r.mode))+": ":""}${r.mode==="rte"?"Monsters":esc(mName(r.m))} vs ${esc(bName(r.b))}, ${esc(TIERS[r.d])}</span></div>`,won?" done":"")}</div>`;});
+  $("#tab-home").innerHTML=h;
+}
+function campaignCard(P){
+  const cur=currentRun(P),runs=allRuns(P),wins=runs.filter(r=>r.won).length;
+  let h=`<div class="section-title">The Conquest of Vale<span>${wins} completed</span></div><div class="card">`;
+  if(!cur||cur.ended){
+    h+=`<p class="note" style="margin-top:0">Nine linked battles across all three sets, ending against Festrun, the Horned Flame on Impossible. Lose twice and the campaign ends. Finish for +50 pts (+25 more if flawless).</p>`;
+    if(cur)h+=`<p class="note">${cur.won?`Last campaign: <b>conquered</b>${cur.losses?"":" flawlessly"}!`:`Last campaign ended at stage ${cur.stage+1}.`}</p>`;
+    h+=`<button class="btn primary" id="campStart">${cur?"Start a new campaign":"Begin the campaign"}</button>`;
+  }else{
+    const st=STAGES[cur.stage];
+    h+=`<div class="stages">${STAGES.map((_,i)=>`<i class="${i<cur.stage?"ok":i===cur.stage?"cur":""}"></i>`).join("")}</div>
+      <div class="row-btns" style="align-items:center;justify-content:space-between"><b>Stage ${cur.stage+1}: ${esc(st.t)}</b><span class="lives" aria-label="${2-cur.losses} lives left">${"♥".repeat(2-cur.losses)}${"♡".repeat(cur.losses)}</span></div>
+      <p class="note">${esc(mName(st.m))} vs ${esc(bName(st.b))}, ${esc(TIERS[st.d])} or harder${(st.mods||[]).length?", with "+st.mods.map(k=>MODS.find(x=>x.k===k).n).join(" & "):""}.</p>
+      <button class="btn primary" data-setup='${cfgAttr({m:st.m==="any"?"app":st.m,b:st.b,d:st.d,mods:st.mods||[],camp:cur.run})}'>Set up stage ${cur.stage+1}</button>
+      <button class="btn" id="campQuit">Abandon campaign</button>`;
+  }
+  return h+`</div>`;
+}
+function renderGrid(P){
+  const S=pairStats(P);
+  let h=`<div class="seg">${SETS.map(s=>`<button data-set="${s}" aria-pressed="${s===setFilter}">${s}</button>`).join("")}</div>`;
+  const bs=BOSSES.filter(b=>b.set===setFilter);
+  h+=`<div class="grid"><div></div>`+bs.map(b=>`<div class="gh">${crest(b.k)}<span>${esc(bName(b.k))}</span></div>`).join("");
+  for(const m of MAGES){h+=`<div class="gm">${sigil(m.k)}<span>${esc(mName(m.k))}<small>${esc(m.tag)}</small></span></div>`;
+    for(const b of bs)h+=cellHtml(S[m.k+"|"+b.k],m.k,b.k,`${mName(m.k)} vs ${bName(b.k)}`);}
+  h+=`</div>`;
+  if(setFilter==="Siege"){
+    h+=`<div class="section-title">Return to Etchinstone</div><div class="grid" style="grid-template-columns:repeat(4,1fr)">`+RTE.map(r=>`<div class="gh">${crest(r.k)}<span>${esc(bName(r.k))}</span></div>`).join("");
+    for(const r of RTE){const ps=P.filter(p=>p.mode==="rte"&&p.b===r.k);const s={n:ps.length,best:-1};ps.forEach(p=>{if(p.w&&p.d>s.best)s.best=p.d;});h+=cellHtml(ps.length?s:null,"app",r.k,`Monsters vs ${bName(r.k)}`,"rte");}
+    h+=`</div>`;
+  }
+  h+=`<p class="legend">Each square shows your hardest win and how many times you’ve played it. Tap one for all six levels.</p>`;
+  $("#tab-grid").innerHTML=h;
+}
+function cellHtml(s,m,b,label,mode){
+  const md=mode?` data-mode="${mode}"`:"";
+  if(!s)return `<button class="cell none" data-m="${m}" data-b="${b}"${md} aria-label="${esc(label)}, not played"><b>·</b></button>`;
+  const best=s.best,bg=best>=0?`background:var(${TVAR[best]});${best===5?"color:var(--t5-ink)":""}`:"";
+  return `<button class="cell${best<0?" none":""}" style="${bg}" data-m="${m}" data-b="${b}"${md} aria-label="${esc(label)}"><b>${best>=0?esc(TSHORT[best]):"No win"}</b><small>×${s.n}</small></button>`;
+}
+function leaderboard(){
+  return players.map(pl=>{const P=allFor(pl.id),T=totals(P),bs=badgeState(P),S=pairStats(P),W=P.filter(p=>p.w);
+    return {id:pl.id,name:pl.name,pts:T.total,rank:rankOf(T.total).name,badges:bs.filter(b=>b.got).length,pairs:Object.values(S).filter(s=>s.best>=0).length,
+      dragons:BOSSES.filter(b=>W.some(p=>p.b===b.k)).length,plays:P.length,wins:W.length,best:Math.max(0,...W.map(p=>+p.s||0)),hard:BOSSES.filter(b=>W.some(p=>p.b===b.k&&p.d>=3)).length,
+      camps:allRuns(P).filter(r=>r.won).length};}).sort((a,b)=>b.pts-a.pts||b.badges-a.badges);
+}
+function leaderboardHtml(compact){
+  const L=leaderboard(),med=["🥇","🥈","🥉"];
+  let h=`<div class="section-title">Family leaderboard<span>${compact?`<button class="linkbtn" data-tab="stats">Details ›</button>`:"by points"}</span></div><div class="card" style="padding:6px 14px">`;
+  h+=L.map((x,i)=>`<div class="lb${x.id===profile?" me":""}"><span class="pos">${med[i]||i+1}</span><div class="main"><b>${esc(x.name)}</b><small>${esc(x.rank)} · ${x.badges} badges · ${x.pairs}/72 pairings</small></div><span class="pp">${x.pts}</span></div>`).join("");
+  h+=`</div>`;
+  if(!compact&&L.length>1){
+    const rows=[["Points","pts"],["Badges","badges"],["Pairings won","pairs"],["Dragons beaten","dragons"],["Hard+ dragons","hard"],["Wins","wins"],["Plays","plays"],["Best score","best"],["Campaigns won","camps"]];
+    h+=`<div class="card" style="overflow-x:auto"><table class="ref lbt"><tr><td></td>${L.map(x=>`<td>${esc(x.name)}</td>`).join("")}</tr>${rows.map(([n,k])=>{const top=Math.max(...L.map(x=>x[k]));return `<tr><td>${n}</td>${L.map(x=>`<td class="${x[k]===top&&top>0?"lead":""}">${x[k]||"–"}</td>`).join("")}</tr>`;}).join("")}</table><p class="note">Highlighted numbers lead the family. Co-op games count for both partners.</p></div>`;
+  }
+  return h;
+}
+function renderStats(P){
+  const LB=players.length>1?leaderboardHtml(false):"";
+  if(!P.length){$("#tab-stats").innerHTML=LB+`<div class="card empty">Log a few games and your charts will appear here.</div>`;return;}
+  const W=P.filter(p=>p.w),timed=P.filter(p=>+p.min>0),mins=timed.reduce((a,p)=>a+(+p.min),0);
+  let h=`<div class="stats"><div class="stat"><b>${mins?fmtMin(mins):"–"}</b><small>Time played</small></div><div class="stat"><b>${timed.length?fmtMin(mins/timed.length):"–"}</b><small>Avg game</small></div><div class="stat"><b>${P.filter(p=>Date.now()-new Date(p.at)<30*864e5).length}</b><small>Last 30 days</small></div><div class="stat"><b>${Math.max(0,...W.map(p=>+p.s||0))||"–"}</b><small>Best score</small></div></div>`;
+  // calendar heatmap: last 18 weeks
+  const counts={};P.forEach(p=>{const k=dayKey(new Date(p.at));counts[k]=(counts[k]||0)+1;});
+  const today=new Date();today.setHours(12,0,0,0);const start=new Date(today);start.setDate(start.getDate()-(17*7)-((today.getDay()+6)%7));
+  let cells="";for(let d=new Date(start);d<=today;d.setDate(d.getDate()+1)){const c=counts[dayKey(d)]||0;cells+=`<i class="${c>=3?"l3":c==2?"l2":c==1?"l1":""}" title="${dayKey(d)}: ${c}"></i>`;}
+  let cur=0;for(let d=new Date(today);counts[dayKey(d)];d.setDate(d.getDate()-1))cur++;
+  if(!cur){const y=new Date(today);y.setDate(y.getDate()-1);for(let d=y;counts[dayKey(d)];d.setDate(d.getDate()-1))cur++;}
+  h+=`<div class="section-title">Play calendar<span>${cur}-day streak · best ${ctxOf(P).dayStreak}</span></div><div class="card"><div class="heat">${cells}</div><p class="note">Last 18 weeks. Darker means more games that day.</p></div>`;
+  // score trend
+  const sc=P.filter(p=>p.s!==""&&p.s!=null&&!isNaN(+p.s)).slice(-30);
+  if(sc.length>=2){const max=Math.max(10,...sc.map(p=>+p.s)),wd=320,ht=120,px=i=>12+i*(wd-24)/(sc.length-1),py=v=>ht-12-(v/max)*(ht-24);
+    h+=`<div class="section-title">Score trend<span>last ${sc.length} scored games</span></div><div class="card chart"><svg viewBox="0 0 ${wd} ${ht}" role="img" aria-label="Score trend"><line x1="12" x2="${wd-12}" y1="${py(0)}" y2="${py(0)}" stroke="var(--line)"/><polyline fill="none" stroke="var(--ether)" stroke-width="2" points="${sc.map((p,i)=>px(i)+","+py(+p.s)).join(" ")}"/>${sc.map((p,i)=>`<circle cx="${px(i)}" cy="${py(+p.s)}" r="3.5" fill="${p.w?"var(--ether)":"var(--surface)"}" stroke="var(--ether)" stroke-width="1.5"/>`).join("")}<text x="12" y="12" font-size="10" fill="var(--ink-2)">${max}</text></svg><p class="note">Filled dots are wins.</p></div>`;}
+  // dragons
+  h+=`<div class="section-title">Win rate by dragon<span>tap for notes</span></div><div class="card" style="padding:8px 14px">`;
+  for(const b of BOSSES){const ps=P.filter(p=>p.b===b.k&&p.mode!=="rte"),w=ps.filter(p=>p.w).length,r=ps.length?w/ps.length:0;
+    h+=`<button class="hbar" data-note="${b.k}"><span>${esc(bName(b.k))}${dnotes[b.k]?" ✎":""}</span><span class="tr"><i style="width:${Math.round(r*100)}%;background:var(${SETVAR[b.set]})"></i></span><span>${ps.length?`${w}/${ps.length}`:"–"}</span></button>`;}
+  h+=`</div>`;
+  // toughest
+  const pairs=Object.entries(pairStats(P)).filter(([k,s])=>s.n>=2).map(([k,s])=>{const [m,b]=k.split("|");const w=s.wins.reduce((a,x)=>a+x,0);return {m,b,n:s.n,w,r:w/s.n};}).sort((a,b)=>a.r-b.r||b.n-a.n).slice(0,4);
+  if(pairs.length)h+=`<div class="section-title">Toughest matchups</div><div class="card"><div class="mini">${pairs.map(x=>`<b>${esc(mName(x.m))} vs ${esc(bName(x.b))}</b><span>${x.w}/${x.n}</span><span>${Math.round(x.r*100)}%</span><span><button class="icon-btn" data-setup='${cfgAttr({m:x.m,b:x.b,d:2})}' aria-label="Play again">▶</button></span>`).join("")}</div></div>`;
+  // modes
+  h+=`<div class="section-title">By mode</div><div class="card"><div class="mini"><span style="text-align:left">Mode</span><span>Plays</span><span>Win %</span><span>Avg</span>`;
+  for(const md of MODES){const ps=P.filter(p=>p.mode===md.k);if(!ps.length)continue;const t=ps.filter(p=>+p.min>0);
+    h+=`<b>${esc(md.n)}</b><span>${ps.length}</span><span>${Math.round(ps.filter(p=>p.w).length/ps.length*100)}%</span><span>${t.length?fmtMin(t.reduce((a,p)=>a+(+p.min),0)/t.length):"–"}</span>`;}
+  h+=`</div></div>`;
+  $("#tab-stats").innerHTML=LB+h;
+}
+function badgeHtml(b){
+  const frac=b.of?b.n_/b.of:0;
+  return `<button class="badge${b.got?"":" locked"}" data-badge="${b.id}">${medal(b,b.got,frac)}<span style="min-width:0"><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${!b.got&&b.of>1?`<div class="bar"><i style="width:${Math.round(frac*100)}%"></i></div><small>${b.n_}/${b.of}</small>`:""}</span></button>`;
+}
+function renderBadges(P,T,bs){
+  const groups=[...new Set(BADGES.map(b=>b.g))];let h="";
+  for(const g of groups){const list=bs.filter(b=>b.g===g);h+=`<div class="section-title">${esc(g)}<span>${list.filter(b=>b.got).length}/${list.length}</span></div><div class="badges">${list.map(badgeHtml).join("")}</div>`;}
+  h+=`<p class="note" style="margin-top:14px">Points: wins earn ${TPTS.join(" / ")} by difficulty, +3 per alternate rule, +5 for a first win of that exact setup, +2 for rolled games, plus variant, Challenge, and Gauntlet bonuses. Weekly quests give +${QPTS} each (+${QALL} for all three), and a finished campaign gives +50 (+25 if flawless).</p>`;
+  $("#tab-badges").innerHTML=h;
+}
+function optSummary(p){
+  const o=p.opt,bits=[];
+  if(p.mode==="chal"){if(o.preset)bits.push(o.preset);if(o.challenges.length)bits.push(o.challenges.join(" + "));bits.push(...o.rules);}
+  if(p.mode==="adv"){if(o.cls)bits.push(o.cls);bits.push(...o.rules);}
+  if(p.mode==="aco"){bits.push(...o.rules);if(+o.gauntlet)bits.push(`Gauntlet +${o.gauntlet}`);}
+  bits.push(...o.ach);
+  return bits;
+}
+function playLine(p){
+  const vs=p.mode==="rte"?`Monsters vs ${bName(p.b)}`:p.mode==="mco"&&p.opt.b2?`${mName(p.m)} vs ${bName(p.b)} & ${bName(p.opt.b2)}`:`${mName(p.m)} vs ${bName(p.b)}`;
+  const bits=[p.w?"Win":"Loss",TIERS[p.d]];
+  if(p.mode!=="std")bits.push(modeName(p.mode));
+  p.mods.forEach(x=>bits.push(MODS.find(y=>y.k===x)?.n||x));
+  bits.push(...optSummary(p));
+  if(p.camp)bits.push("Campaign");if(p.rolled)bits.push("Rolled");
+  const others=p.pl.filter(x=>x!==profile);if(others.length)bits.push("with "+others.map(pName).join(", "));
+  if(+p.min)bits.push(fmtMin(+p.min));
+  if(p.s!==""&&p.s!=null)bits.push("score "+p.s);
+  return {vs,meta:bits.join(", ")};
+}
+function renderLog(P,T){
+  const list=[...P].reverse();
+  if(!list.length){$("#tab-log").innerHTML=`<div class="card empty">No plays yet. Tap “Log a play” after your first game.</div>`;return;}
+  let h=`<div class="card">`;
+  for(const p of list){const l=playLine(p);
+    h+=`<div class="play"><span class="dot" style="background:${p.w?"var(--win)":"var(--loss)"}"></span><div class="main"><div class="t">${esc(l.vs)}</div><div class="m">${esc(l.meta)} · ${fmtDate(p.at)}${p.notes?" · "+esc(p.notes):""}</div></div>${T.pts[p.id]?`<span class="p">+${T.pts[p.id]}</span>`:""}<span class="act">${p.w?`<button class="icon-btn" data-card="${esc(p.id)}" aria-label="Make a victory card">🏆</button>`:""}<button class="icon-btn" data-del="${esc(p.id)}" aria-label="Delete this play">✕</button></span></div>`;}
+  $("#tab-log").innerHTML=h+"</div>";
+}
+function renderMore(){
+  const since=plays.length-lsGet("doe_lastBackupN",0),lastAt=lsGet("doe_lastBackupAt",null);
+  let h=`<div class="section-title">Theme</div><div class="card"><div class="themes">${THEMES.map(([k,n])=>`<button data-themepick="${k}" aria-pressed="${k===theme}"><img src="img/dragon-${k}.png" alt="">${n}</button>`).join("")}</div>
+    <div class="elrow" style="margin-top:10px">${["fire","water","lightning","shadow"].map(e=>`<img src="img/el-${e}.png" alt="">`).join("")}</div>
+    <p class="note" style="margin:0;text-align:center">Your dragon sets the app’s accent color, header, and victory cards.</p></div>`;
+  h+=`<div class="section-title">Save &amp; share</div><div class="card">
+    <p class="note" style="margin-top:0">Everything is stored only on this phone. ${lastAt?`Last backup ${fmtDate(lastAt)}${since>0?`, ${since} plays since`:""}.`:"You haven’t made a backup yet."}</p>
+    <button class="btn primary" id="expJson">Back up now (JSON)</button>
+    <button class="btn" id="impJson">Restore from backup</button>
+    <button class="btn" id="expCsv">Export log as CSV</button></div>`;
+  h+=`<div class="section-title">Players</div><div class="card"><p class="note" style="margin-top:0">Each player has their own grid, badges, quests, and campaign. Co-op games count for both players.</p>`+
+    players.map(p=>`<div class="row-btns" style="align-items:center;margin-top:6px"><input type="text" data-pname="${esc(p.id)}" value="${esc(p.name)}" aria-label="Player name"><button class="btn" style="width:auto;margin-top:0;padding:10px 14px" data-switch="${esc(p.id)}" ${p.id===profile?"disabled":""}>${p.id===profile?"Active":"Switch"}</button></div>`).join("")+
+    `<div class="row-btns"><button class="btn" id="addPlayer">＋ Add player</button><button class="btn" id="savePlayers">Save names</button></div></div>`;
+  h+=`<div class="section-title">Variant guide</div><div class="card" style="padding:4px 14px">${GUIDE.map(([t,sub,body])=>`<details class="rule"><summary><span>${t}<small>${sub}</small></span></summary>${body}</details>`).join("")}</div>`;
+  h+=`<div class="section-title">Official rulebooks</div><div class="card"><p class="note" style="margin-top:0">Full rulebooks, the variants PDF, and FAQs are on Chip Theory’s support page. Dized has searchable rules and play-along tutorials.</p>
+    <a class="link" href="https://chiptheorygames.com/pages/support/dragons-of-etchinstone" target="_blank" rel="noopener">Chip Theory support page: rulebooks &amp; variants</a>
+    <a class="link" href="https://rules.dized.com/game/CskMrsIiT4S_UgD5seCOUQ/dragons-of-etchinstone" target="_blank" rel="noopener">Dized rules &amp; tutorial</a></div>`;
+  h+=`<div class="section-title">Card names</div><div class="card"><p class="note" style="margin-top:0">Two Siege dragons and three Return to Etchinstone mages weren’t named in the rulebooks. Fill them in from your cards.</p>`;
+  for(const set of SETS){h+=`<label class="f">${set} dragons</label>`;BOSSES.filter(b=>b.set===set).forEach(b=>{h+=`<input type="text" data-nb="${b.k}" placeholder="${esc(b.n)}" value="${esc((names.bosses||{})[b.k]||"")}" style="margin-bottom:6px">`;});}
+  h+=`<label class="f">Return to Etchinstone mages</label>`;RTE.forEach(r=>{h+=`<input type="text" data-nr="${r.k}" placeholder="${esc(r.n)}" value="${esc((names.rte||{})[r.k]||"")}" style="margin-bottom:6px">`;});
+  h+=`<button class="btn primary" id="saveNames">Save card names</button></div>`;
+  $("#tab-more").innerHTML=h;
+}
+
+/* ================= sheets ================= */
+let form={};
+function openSheet(html){$("#sheet").innerHTML=`<div class="grab"></div>`+html;$("#sheet").scrollTop=0;$("#sheet").classList.add("open");$("#scrim").classList.add("open");}
+function closeSheet(){$("#sheet").classList.remove("open");$("#scrim").classList.remove("open");}
+const chips=(group,list,sel,single)=>`<div class="chips" data-group="${group}"${single?' data-single="1"':""}>${list.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join("")}</div>`;
+function bossOpts(sel,filter){return SETS.map(set=>{const l=BOSSES.filter(x=>x.set===set&&(!filter||filter(x)));return l.length?`<optgroup label="${set}">`+l.map(x=>`<option value="${x.k}"${x.k===sel?" selected":""}>${esc(bName(x.k))}</option>`).join("")+`</optgroup>`:"";}).join("");}
+
+function setupSteps(c){
+  const steps=[],set=bSet(c.b),o=c.opt||{};
+  if(c.mode==="aco")steps.push("Two players (or one, two-handed). Set up on the table as shown in the Adventure Co-op rules.");
+  if(c.mode==="mco")steps.push(`Two decks: two base games, or base game plus Northvale. Each player sets up their own deck. Dragons: ${bName(c.b)} and ${bName(o.b2||"b2")}.`);
+  if(c.mode==="adv")steps.push("You need both the base game and Northvale. Find your Reputation cards: those matching the dragon’s element.");
+  if(c.m==="app")steps.push("Deck: the 16 base Mage Cards.");
+  else if(c.m==="cow")steps.push("Deck: swap in every chosen elder’s 4 cards, each replacing the base card named on it.");
+  else steps.push(`Deck: swap in ${mName(c.m)}’s 4 Ether Mage Cards, each replacing the base card named at Level 2.`);
+  if(set==="Siege"||c.mode==="rte")steps.push("Add the 4 Besieged Mage Cards to the Deck.");
+  if(c.mode==="rte")steps.push(`Final Enemy: ${bName(c.b)}. Begin at the Outer Walls region with the Siege Ladders structure.`);
+  else if(set==="Siege")steps.push(`Dragon: ${bName(c.b)} at the back. Choose a Siege Region Card. Structure: Gates (the starred side), behind the Dragon Card showing HP Level 3.`);
+  else if(c.mode!=="mco")steps.push(`Dragon: ${bName(c.b)} at the back of your hand.${set==="Northvale"?" Use the Northvale Region Cards.":""}`);
+  steps.push(`${TIERS[c.d]}: ${TSETUP[c.d]} Shuffle them back into the Deck.`);
+  (c.mods||[]).forEach(k=>{const m=MODS.find(x=>x.k===k);steps.push(`${m.n}: ${m.d}`);});
+  if(c.mode==="chal")steps.push(`Challenges: ${(o.challenges||[]).join(" then ")||"pick one or two"}. The first keys off the dragon’s element, the second off its ally.${(o.rules||[]).length?" Rules: "+o.rules.join(", ")+".":""}`);
+  if(c.mode==="adv"&&o.cls)steps.push(`Class: ${o.cls}.`);
+  if(c.camp){const r=currentRun(all());if(r)steps.push(`Campaign stage ${r.stage+1}: win on ${TIERS[STAGES[r.stage].d]} or harder.`);}
+  steps.push(set==="Siege"||c.mode==="rte"?"Draw 5, place the Region Card, and face the first Enemy of Region 1.":"Draw your first hand, place Region 1, and start the adventure.");
+  return steps;
+}
+function openSetup(c,fromRoll){
+  c={m:"app",b:"b1",d:2,mode:"std",opt:{},mods:[],...c};
+  const rte=c.mode==="rte";
+  openSheet(`<div class="who">${rte?"":sigil(c.m)+`<span class="cinzel" style="color:var(--ink-2)">vs</span>`}${crest(c.b)}</div>
+    <h2 id="sheetTitle">${rte?"Monsters":esc(mName(c.m))} vs ${esc(bName(c.b))}</h2>
+    <div>${[TIERS[c.d],c.mode!=="std"?modeName(c.mode):"",...(c.mods||[]).map(k=>MODS.find(x=>x.k===k).n),c.camp?"Campaign":"",fromRoll?"Rolled":""].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <label class="f">Setup</label><ol class="setup-steps">${setupSteps(c).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    <button class="save" data-starttimer='${cfgAttr(c)}'>⏱ Start game timer</button>
+    <div class="row-btns"><button class="btn" data-log='${cfgAttr(c)}'>Log result now</button>${fromRoll?`<button class="btn" id="reroll">⚂ Reroll</button>`:`<button class="btn" id="closeS">Close</button>`}</div>`);
+}
+/* ---- roll a game ---- */
+const ROLLDEF={sets:["Base","Northvale","Siege"],mages:MAGES.map(m=>m.k),beat:"favor",diff:"auto",alt:true,variants:true};
+let rollOpts=(()=>{const o=lsGet("doe_rollopts",{})||{};const r={...ROLLDEF};
+  if(Array.isArray(o.sets))r.sets=o.sets;if(Array.isArray(o.mages))r.mages=o.mages;if(["any","favor","only"].includes(o.beat))r.beat=o.beat;
+  if(o.diff==="auto"||(o.diff>=0&&o.diff<=5))r.diff=o.diff;if(typeof o.alt==="boolean")r.alt=o.alt;if(typeof o.variants==="boolean")r.variants=o.variants;
+  if(o.siege===false)r.sets=r.sets.filter(x=>x!=="Siege");if(o.fresh===false&&!o.beat)r.beat="any";return r;})();
+function rollCands(){
+  const P=all(),S=pairStats(P),fixed=rollOpts.diff!=="auto"?+rollOpts.diff:null,out=[];
+  for(const m of MAGES){if(!rollOpts.mages.includes(m.k))continue;
+    for(const b of BOSSES){if(!rollOpts.sets.includes(b.set))continue;
+      const s=S[m.k+"|"+b.k],best=s?s.best:-1,unbeaten=fixed===null?best<0:best<fixed;
+      if(rollOpts.beat==="only"&&!unbeaten)continue;
+      const w=rollOpts.beat==="any"?1:unbeaten?4:best>=5?.3:1;
+      out.push({m:m.k,b:b.k,best,w,last:P.filter(p=>p.m===m.k&&p.b===b.k).slice(-1)[0]});}}
+  return {cands:out,P};
+}
+function rollGame(){
+  const {cands,P}=rollCands();if(!cands.length)return null;const r=Math.random;
+  const tot=cands.reduce((a,c)=>a+c.w,0);let x=r()*tot,c=cands[0];for(const k of cands){x-=k.w;if(x<=0){c=k;break;}}
+  let d;
+  if(rollOpts.diff!=="auto")d=+rollOpts.diff;
+  else if(c.best>=0)d=Math.min(5,c.best+1);
+  else d=c.last?c.last.d:(P.length<5?1:2);
+  const cfg={m:c.m,b:c.b,d,mode:"std",opt:{},mods:[],rolled:true};
+  if(rollOpts.variants&&bSet(c.b)!=="Siege"&&r()<.3){if(r()<.55){cfg.mode="chal";const ch=[...CHALLENGES].sort(()=>r()-.5);cfg.opt={challenges:ch.slice(0,r()<.5?1:2),rules:[]};}else{cfg.mode="adv";cfg.opt={cls:pick(r,CLASSES)};}}
+  if(rollOpts.alt){const q=r();if(q<.1)cfg.mods=["cav","glass"];else if(q<.35)cfg.mods=[pick(r,["cav","glass"])];}
+  return cfg;
+}
+function openRoll(){
+  const o=rollOpts,ch=(grp,v,label,on)=>`<button type="button" data-ropt="${grp}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+  openSheet(`<h2 id="sheetTitle">Roll a game</h2><p class="note">Pick what fate can choose from. Your choices are remembered.</p>
+    <label class="f">Decks (dragons)</label><div class="chips">${SETS.map(x=>ch("sets",x,x,o.sets.includes(x))).join("")}</div>
+    <label class="f">Mages</label><div class="chips">${MAGES.map(m=>ch("mages",m.k,mName(m.k),o.mages.includes(m.k))).join("")}</div>
+    <label class="f">Pairings</label><div class="chips">${[["only","Only unbeaten"],["favor","Favor unbeaten"],["any","Anything"]].map(([v,n])=>ch("beat",v,n,o.beat===v)).join("")}</div>
+    <label class="f">Difficulty</label><div class="chips">${ch("diff","auto","Auto",o.diff==="auto")}${TIERS.map((t,i)=>ch("diff",String(i),t,String(o.diff)===String(i))).join("")}</div>
+    <div class="hint">Auto plays one level above your best win. With a set difficulty, “unbeaten” means not yet won at that level.</div>
+    <label class="f">Extras</label><div class="chips">${ch("alt","1","Alternate rules",o.alt)}${ch("variants","1","Challenge & Adventure modes",o.variants)}</div>
+    <p class="note" id="rollCount"></p>
+    <button class="save" id="doRoll">⚂ Roll</button>`);
+  paintRollCount();
+}
+function paintRollCount(){
+  const n=rollCands().cands.length,el=$("#rollCount"),btn=$("#doRoll");if(!el)return;
+  el.textContent=n?`${n} pairing${n===1?"":"s"} match.`:(rollOpts.beat==="only"?"Nothing unbeaten matches. You’ve conquered this selection!":"Pick at least one deck and one mage.");
+  btn.disabled=!n;btn.style.opacity=n?"":".5";
+}
+function openLog(pre){
+  const last=lsGet("doe_last",{m:"app",b:"b1",d:2,mode:"std",mods:[]});
+  const base=pre||last;
+  form={m:mKey(base.m||"app"),b:base.b||"b1",d:base.d??2,w:1,mode:base.mode||"std",mods:pre?(pre.mods||[]):(last.mods||[]),
+    opt:{challenges:[],rules:[],preset:"",cls:"",ach:[],gauntlet:0,b2:"",...(pre?.opt||{})},camp:pre?.camp||null,rolled:!!pre?.rolled,min:pre?.min||""};
+  const others=players.filter(p=>p.id!==profile);
+  calc={l1:0,l2:0,l3:0,l4:0,rep:"",pow:"",allies:0};
+  openSheet(`<h2 id="sheetTitle">Log a play</h2>
+    ${form.camp||form.rolled?`<div>${form.camp?`<span class="tag">Campaign</span>`:""}${form.rolled?`<span class="tag">Rolled</span>`:""}</div>`:""}
+    <label class="f" for="fmode">Mode</label><select id="fmode">${MODES.map(x=>`<option value="${x.k}"${x.k===form.mode?" selected":""}>${esc(x.n)}</option>`).join("")}</select>
+    <label class="f" for="fm" id="fmL">Mage</label><select id="fm">${MAGES.map(x=>`<option value="${x.k}"${x.k===form.m?" selected":""}>${esc(mName(x.k))}${x.k!=="app"?" ("+esc(x.tag)+")":""}</option>`).join("")}</select>
+    <label class="f" for="fb" id="fbL">Dragon</label><select id="fb"></select>
+    <div id="fb2wrap"></div>
+    <div id="fpartner" ${others.length?"":"hidden"}><label class="f" for="fpl">Co-op partner</label><select id="fpl"><option value="">Two-handed solo</option>${others.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div>
+    <div class="hint" id="fhint"></div>
+    <label class="f">Difficulty</label><div class="diffs" id="fd">${TIERS.map((t,i)=>`<button type="button" data-d="${i}">${esc(t)}</button>`).join("")}</div>
+    <label class="f">Alternate rules</label>${chips("mods",MODS.map(x=>x.n),form.mods.map(k=>MODS.find(x=>x.k===k).n))}
+    <div id="fopts"></div>
+    <label class="f">Result</label><div class="res" id="fw"><button type="button" data-w="1" aria-pressed="true">Win</button><button type="button" data-w="0" aria-pressed="false">Loss</button></div>
+    <div class="row2"><div><label class="f" for="fs">Score</label><input id="fs" type="number" inputmode="numeric" placeholder="Optional"></div>
+    <div><label class="f" for="fmin">Minutes</label><input id="fmin" type="number" inputmode="numeric" placeholder="Optional" value="${esc(form.min)}"></div></div>
+    <button class="btn" id="calcBtn" type="button">🧮 Score helper</button><div id="fcalc" hidden></div>
+    <label class="f" for="fn">Note</label><input id="fn" type="text" placeholder="Optional">
+    <button class="save" id="fsave">Save play</button>
+    <button class="btn" data-showsetup="1">Show setup steps</button>`);
+  paintForm();
+}
+function paintForm(){
+  const md=form.mode,o=form.opt;
+  if(md==="rte"&&!form.b.startsWith("r"))form.b="r1";
+  if(md!=="rte"&&form.b.startsWith("r"))form.b="b1";
+  if((md==="mco"||md==="chal"||md==="adv"||md==="aco")&&bSet(form.b)==="Siege")form.b="b1";
+  $("#fmL").textContent=md==="rte"?"Mage cards in your deck":"Mage";
+  $("#fbL").textContent=md==="rte"?"Final Enemy (alternate mage)":md==="mco"?"First dragon":"Dragon";
+  $("#fb").innerHTML=md==="rte"?RTE.map(x=>`<option value="${x.k}"${x.k===form.b?" selected":""}>${esc(bName(x.k))}</option>`).join(""):bossOpts(form.b,["mco","chal","adv","aco"].includes(md)?x=>x.set!=="Siege":null);
+  form.b=$("#fb").value;
+  $("#fb2wrap").innerHTML=md==="mco"?`<label class="f" for="fb2">Second dragon</label><select id="fb2">${bossOpts(o.b2||(form.b==="b2"?"b3":"b2"),x=>x.set!=="Siege"&&x.k!==form.b)}</select>`:"";
+  if(md==="mco")o.b2=$("#fb2").value;
+  $("#fpartner").style.display=(md==="aco"||md==="mco")&&players.length>1?"":"none";
+  let hint="";const set=bSet(form.b);
+  if(form.camp){const r=currentRun(all());if(r&&!r.ended){const st=STAGES[r.stage];hint=`Campaign stage ${r.stage+1}: ${mName(st.m)} vs ${bName(st.b)}, ${TIERS[st.d]} or harder.`;}}
+  else if(md==="rte")hint="Outer Walls region, Siege Ladders structure. If you use an elder, face a different alternate mage.";
+  else if(set==="Siege")hint="Siege: add the 4 Besieged Mage Cards and start on the Gates structure.";
+  else if(md==="adv")hint="Adventure Mode needs both the base game and Northvale.";
+  $("#fhint").textContent=hint;
+  let ob="";
+  if(md==="chal")ob=`<label class="f">Challenges</label>${chips("challenges",CHALLENGES,o.challenges)}<label class="f">Challenge rules</label>${chips("rules",CHAL_RULES,o.rules)}<label class="f" for="fpreset">Preset</label><select id="fpreset"><option value="">None</option>${PRESETS.map(x=>`<option${x===o.preset?" selected":""}>${esc(x)}</option>`).join("")}</select>`;
+  if(md==="adv")ob=`<label class="f">Class</label>${chips("cls",CLASSES,[o.cls],true)}<label class="f">Rules</label>${chips("rules",ADV_RULES,o.rules)}<label class="f">Achievements earned</label>${chips("ach",ADV_ACH,o.ach)}`;
+  if(md==="aco")ob=`<label class="f">Co-op rules</label>${chips("rules",ACO_RULES,o.rules)}<label class="f">Gauntlet: extra dragons defeated</label>${chips("gauntlet",["0","1","2","3"],[String(+o.gauntlet||0)],true)}<label class="f">Achievements earned</label>${chips("ach",["Fellowship"],o.ach)}`;
+  if((md==="std"||md==="rte")&&(set==="Siege"||set==="Return"))ob=`<label class="f">Feats</label>${chips("ach",["Unbreached"],o.ach)}<div class="hint">Unbreached: your Structure never lost an HP Level.</div>`;
+  $("#fopts").innerHTML=ob?`<div class="optbox">${ob}</div>`:"";
+  document.querySelectorAll("#fd button").forEach(b=>{const i=+b.dataset.d,on=i===form.d;b.setAttribute("aria-pressed",on);b.style.background=on?`var(${TVAR[i]})`:"";});
+  paintCalc();
+}
+/* ---- score helper ---- */
+let calc={l1:0,l2:0,l3:0,l4:0,rep:"",pow:"",allies:0};
+function deckSize(){const set=bSet(form.b);let n=16;if(set==="Siege"||form.mode==="rte")n+=4;if(form.mode==="mco"||form.mode==="aco")n*=2;return n;}
+function paintCalc(){
+  const box=$("#fcalc");if(!box||box.hidden)return;
+  const md=form.mode,o=form.opt;
+  const step=(k,label)=>`<div class="stp"><span>${label}</span><button type="button" data-step="${k}" data-dv="-1" aria-label="Fewer: ${label}">−</button><b>${calc[k]}</b><button type="button" data-step="${k}" data-dv="1" aria-label="More: ${label}">＋</button></div>`;
+  let h="",total=0,parts=[];
+  if(md==="adv"){
+    const ach={"Crystal Quest":5,"Monk":25,"Villain":40};
+    const bonus=(o.ach||[]).reduce((a,x)=>a+(ach[x]||0),0);
+    total=(+calc.rep||0)+(+calc.pow||0)+bonus;
+    h=`<p class="note">Adventure Mode: Reputation plus Power. Power is the combined levels of your Fame Spells.</p>
+      <div class="row2" style="grid-template-columns:1fr 1fr"><div><label class="f" for="crep">Reputation</label><input id="crep" type="number" inputmode="numeric" value="${esc(calc.rep)}"></div><div><label class="f" for="cpow">Power</label><input id="cpow" type="number" inputmode="numeric" value="${esc(calc.pow)}"></div></div>`;
+    if(bonus)parts.push(`achievements +${bonus}`);
+  }else{
+    const cards=calc.l1+calc.l2+calc.l3+calc.l4;total=calc.l1+2*calc.l2+3*calc.l3+4*calc.l4;
+    const sg=bSet(form.b)==="Siege"||md==="rte";
+    h=`<p class="note">Count your Mage Cards by final level after Soaking the Final Battle damage. Skip Trashed cards${sg?" and Counterspells":""}.${bSet(form.b)==="Northvale"?" Against a Poison dragon, use levels from before the Poison damage.":""}</p>
+      ${step("l1","Level 1")}${step("l2","Level 2")}${step("l3","Level 3")}${step("l4","Level 4")}
+      <p class="note">${cards} card${cards===1?"":"s"} counted · about ${deckSize()} in ${md==="mco"||md==="aco"?"both decks":"the deck"}, minus any Trashed${sg?" or Counterspells":""}.</p>`;
+    if(md==="aco"){h+=step("allies","Surviving Allies");const a=4*calc.allies,g=10*(+o.gauntlet||0),f=(o.ach||[]).includes("Fellowship")?6:0;total+=a+g+f;if(a)parts.push(`Allies +${a}`);if(g)parts.push(`Gauntlet +${g}`);if(f)parts.push("Fellowship +6");}
+  }
+  if(!form.w){total=0;parts=["A loss scores zero."];}
+  h+=`<div class="calc-total"><span>Score</span><b>${total}</b></div>${parts.length?`<p class="note">${esc(parts.join(" · "))}</p>`:""}`;
+  box.innerHTML=h;$("#fs").value=form.w?(total||""):"0";
+}
+function openDetail(m,b,mode){
+  const P=all(),rte=mode==="rte";
+  const ps=P.filter(p=>p.b===b&&(rte?p.mode==="rte":(p.m===m&&p.mode!=="rte")));
+  const wins=[0,0,0,0,0,0];let best=-1;ps.forEach(p=>{if(p.w){wins[p.d]++;best=Math.max(best,p.d);}});
+  openSheet(`<div class="who">${rte?"":sigil(m)+`<span class="cinzel" style="color:var(--ink-2)">vs</span>`}${crest(b)}</div>
+    <h2 id="sheetTitle">${rte?"Monsters":esc(mName(m))} vs ${esc(bName(b))}</h2>
+    <p class="note">${ps.length} play${ps.length===1?"":"s"}${best>=0?", best win on "+esc(TIERS[best]):", no wins yet"}. ${rte?"":esc(MAGES.find(x=>x.k===m)?.d||"")}</p>
+    <div class="pips">${TIERS.map((t,i)=>`<div class="pip" style="${wins[i]?`background:var(${TVAR[i]});color:${i===5?"var(--t5-ink)":"var(--t-ink)"}`:""}">${wins[i]?"✓ ":""}${esc(TSHORT[i])}</div>`).join("")}</div>
+    ${dnotes[b]?`<p class="note"><b>Your notes:</b> ${esc(dnotes[b])}</p>`:""}
+    ${ps.length?`<div class="card" style="padding:4px 12px">${ps.slice(-5).reverse().map(p=>`<div class="play"><span class="dot" style="background:${p.w?"var(--win)":"var(--loss)"}"></span><div class="main"><div class="m">${esc(playLine(p).meta)} · ${fmtDate(p.at)}</div></div></div>`).join("")}</div>`:""}
+    <button class="save" data-setup='${cfgAttr({m,b,d:Math.max(0,Math.min(5,best+1)),mode:rte?"rte":"std"})}'>Set up this game</button>
+    <button class="btn" id="closeS">Close</button>`);
+}
+function openNotes(b){
+  openSheet(`<div class="who">${crest(b)}</div><h2 id="sheetTitle">${esc(bName(b))}: strategy notes</h2>
+    <p class="note">What worked, what didn’t, which elements to hold back.</p>
+    <textarea id="noteText" aria-label="Strategy notes">${esc(dnotes[b]||"")}</textarea>
+    <button class="save" data-savenote="${b}">Save notes</button><button class="btn" id="closeS">Close</button>`);
+}
+function openPlayers(){
+  openSheet(`<h2 id="sheetTitle">Who’s playing?</h2><p class="note">Each player has their own progress. Manage names on the More tab.</p>
+    ${players.map(p=>`<button class="btn${p.id===profile?" primary":""}" data-switch="${esc(p.id)}">${esc(p.name)}${p.id===profile?" ✓":""}</button>`).join("")}
+    <button class="btn" id="addPlayer">＋ Add player</button>`);
+}
+function showResult(p,newB,gained){
+  const l=playLine(norm(p));
+  openSheet(`<div class="unlock">${newB.length?medal(newB[0],true,1):`<img src="img/dragon-${theme}.png" alt="" style="width:96px;height:96px">`}
+    <h2 id="sheetTitle">${newB.length?(newB.length>1?`Victory! ${newB.length} badges unlocked`:"Victory! Badge unlocked"):"Victory!"}</h2><p class="note">${esc(l.vs)} · +${gained} pts</p></div>
+    ${newB.length?`<div class="badges">${newB.map(b=>badgeHtml({...b,got:true,n_:b.of})).join("")}</div>`:""}
+    <button class="save" data-card="${esc(p.id)}">🏆 Share victory card</button>
+    <button class="btn" id="closeS">Keep going</button>`);
+}
+let toastT;function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2200);}
+
+/* ================= timer ================= */
+let timerTick=null;
+function getTimer(){return lsGet("doe_timer",null);}
+function paintTimer(){
+  const t=getTimer(),el=$("#timerPill");
+  if(!t){el.hidden=true;clearInterval(timerTick);timerTick=null;return;}
+  el.hidden=false;
+  const up=()=>{const s=Math.floor((Date.now()-t.start)/1000);el.textContent=`⏱ ${Math.floor(s/3600)?Math.floor(s/3600)+":":""}${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(s%60).padStart(2,"0")} · Finish`;};
+  up();if(!timerTick)timerTick=setInterval(up,1000);
+}
+function finishTimer(){const t=getTimer();if(!t)return;const min=Math.max(1,Math.round((Date.now()-t.start)/60000));openLog({...t.cfg,min});}
+
+/* ================= victory card ================= */
+async function victoryCard(id){
+  const p=all().find(x=>x.id===id);if(!p)return;
+  const T=totals(all()),l=playLine(p);
+  const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const g=cv.getContext("2d");
+  try{await document.fonts.load('700 96px "Cinzel"');}catch(e){}
+  const grd=g.createLinearGradient(0,0,0,1350);grd.addColorStop(0,"#1a1430");grd.addColorStop(1,"#0d1020");g.fillStyle=grd;g.fillRect(0,0,1080,1350);
+  g.strokeStyle=THEMEHEX[theme];g.lineWidth=6;g.strokeRect(40,40,1000,1270);
+  const img=new Image();img.src=`img/dragon-${theme}.png`;await new Promise(r=>{img.onload=r;img.onerror=r;});
+  if(img.width)g.drawImage(img,340,110,400,400);
+  g.textAlign="center";g.fillStyle="#e6b84a";g.font='700 112px "Cinzel", Georgia, serif';g.fillText("VICTORY",540,640);
+  g.fillStyle="#ffffff";g.font='700 54px "Cinzel", Georgia, serif';
+  const wrap=(txt,y,font,lh,max)=>{g.font=font;const words=txt.split(" ");let line="",yy=y;for(const w of words){const t=line?line+" "+w:w;if(g.measureText(t).width>max&&line){g.fillText(line,540,yy);line=w;yy+=lh;}else line=t;}g.fillText(line,540,yy);return yy;};
+  let y=wrap(l.vs,740,'700 54px "Cinzel", Georgia, serif',66,900);
+  g.fillStyle="#b9b2ff";y=wrap(l.meta.replace(/^Win, /,""),y+70,'500 38px "Figtree", system-ui, sans-serif',50,900);
+  g.fillStyle="#e6b84a";g.font='700 44px "Figtree", system-ui, sans-serif';g.fillText(`+${T.pts[p.id]||0} pts · ${rankOf(T.total).name}`,540,y+90);
+  g.fillStyle="#8a90a8";g.font='500 34px "Figtree", system-ui, sans-serif';g.fillText(`${pName(profile)} · ${new Date(p.at).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})}`,540,1220);
+  g.font='600 30px "Cinzel", Georgia, serif';g.fillText("ETCHINSTONE LEDGER",540,1270);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  await saveFile("etchinstone-victory.png",blob,"image/png");
+}
+
+/* ================= export / import ================= */
+function csv(){
+  const P=plays.map(norm).sort((a,b)=>a.at.localeCompare(b.at)),{pts}=playPoints(all());
+  const rows=[["Date","Players","Mode","Mage","Dragon","Second dragon","Difficulty","Result","Score","Minutes","Points","Alternate rules","Options","Campaign","Rolled","Notes"]];
+  for(const p of P)rows.push([p.at.slice(0,10),p.pl.map(pName).join(" & "),modeName(p.mode),p.mode==="rte"?"Monsters ("+mName(p.m)+" deck)":mName(p.m),bName(p.b),p.opt.b2?bName(p.opt.b2):"",TIERS[p.d],p.w?"Win":"Loss",p.s??"",p.min||"",pts[p.id]??"",p.mods.map(k=>MODS.find(x=>x.k===k)?.n||k).join("; "),optSummary(p).join("; "),p.camp?"Yes":"",p.rolled?"Yes":"",p.notes||""]);
+  return rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;}).join(",")).join("\n");
+}
+async function saveFile(filename,data,type){
+  const blob=data instanceof Blob?data:new Blob([data],{type});
+  try{const file=new File([blob],filename,{type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:filename});return true;}}catch(e){if(e&&e.name==="AbortError")return false;}
+  try{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("Saved "+filename);return true;}catch(e){}
+  if(typeof data==="string"){try{await navigator.clipboard.writeText(data);toast("Copied to your clipboard");return true;}catch(e){}}
+  toast("Couldn’t export");return false;
+}
+
+/* ================= events ================= */
+const ALLTABS=["home","grid","stats","badges","log","more"];
+function go(t){tab=t;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));ALLTABS.forEach(x=>$("#tab-"+x).hidden=x!==t);render();window.scrollTo(0,0);}
+const parse=s=>{try{return JSON.parse(s)}catch(e){return null}};
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,.scrim");if(!t)return;
+  if(t.id==="scrim"||t.id==="closeS"){closeSheet();return;}
+  if(t.id==="addBtn"){openLog();return;}
+  if(t.dataset.themepick){theme=t.dataset.themepick;lsSet("doe_theme",theme);applyTheme();render();return;}
+  if(t.id==="timerPill"){finishTimer();return;}
+  if(t.id==="profBtn"){openPlayers();return;}
+  if(t.dataset.tab){go(t.dataset.tab);return;}
+  if(t.dataset.set){setFilter=t.dataset.set;render();return;}
+  if(t.classList.contains("cell")){openDetail(t.dataset.m,t.dataset.b,t.dataset.mode);return;}
+  if(t.dataset.setup){const c=parse(t.dataset.setup);if(c)openSetup(c,c.rolled);return;}
+  if(t.dataset.log){const c=parse(t.dataset.log);if(c)openLog(c);return;}
+  if(t.dataset.starttimer){const c=parse(t.dataset.starttimer);lsSet("doe_timer",{start:Date.now(),cfg:c});closeSheet();paintTimer();toast("Timer started. Tap it when you finish.");return;}
+  if(t.dataset.showsetup){form.m=$("#fm").value;form.b=$("#fb").value;openSetup({m:form.m,b:form.b,d:form.d,mode:form.mode,opt:form.opt,mods:form.mods,camp:form.camp,rolled:form.rolled});return;}
+  if(t.id==="rollBtn"){openRoll();return;}
+  if(t.dataset.ropt){const g=t.dataset.ropt,v=t.dataset.v,o=rollOpts;
+    if(g==="sets"||g==="mages"){o[g]=o[g].includes(v)?o[g].filter(x=>x!==v):[...o[g],v];}
+    else if(g==="beat")o.beat=v;else if(g==="diff")o.diff=v==="auto"?"auto":+v;else o[g]=!o[g];
+    lsSet("doe_rollopts",o);
+    t.parentElement.querySelectorAll("[data-ropt]").forEach(b=>{const bv=b.dataset.v;b.setAttribute("aria-pressed",g==="sets"||g==="mages"?o[g].includes(bv):g==="beat"?o.beat===bv:g==="diff"?String(o.diff)===bv:!!o[g]);});
+    paintRollCount();return;}
+  if(t.id==="doRoll"||t.id==="reroll"){const c=rollGame();if(c)openSetup(c,true);else{openRoll();toast("Nothing left to roll with those filters");}return;}
+  if(t.dataset.badge){const b=badgeState(all()).find(x=>x.id===t.dataset.badge);if(b)toast(`${b.n}: ${b.got?"earned":b.n_+"/"+b.of}`);return;}
+  if(t.dataset.note){openNotes(t.dataset.note);return;}
+  if(t.dataset.savenote){const v=$("#noteText").value.trim().slice(0,2000);if(v)dnotes[t.dataset.savenote]=v;else delete dnotes[t.dataset.savenote];store.saveNotes();closeSheet();render();toast("Notes saved");return;}
+  if(t.dataset.card){victoryCard(t.dataset.card);return;}
+  if(t.dataset.switch){profile=t.dataset.switch;store.savePlayers();closeSheet();render();toast(`Now playing as ${pName(profile)}`);return;}
+  if(t.id==="addPlayer"){const name=(prompt("Player name?")||"").trim().slice(0,30);if(!name)return;players.push({id:newId("u"),name});store.savePlayers();closeSheet();render();toast(`Added ${name}`);return;}
+  if(t.id==="savePlayers"){document.querySelectorAll("[data-pname]").forEach(i=>{const p=players.find(x=>x.id===i.dataset.pname);const v=i.value.trim().slice(0,30);if(p&&v)p.name=v;});store.savePlayers();render();toast("Players saved");return;}
+  if(t.id==="campStart"){lsSet(campKey(),newId("c"));render();toast("The Conquest of Vale begins");return;}
+  if(t.id==="campQuit"){if(confirm("Abandon this campaign?")){localStorage.removeItem(campKey());render();}return;}
+  if(t.id==="calcBtn"){const b=$("#fcalc");b.hidden=!b.hidden;t.textContent=b.hidden?"🧮 Score helper":"Hide score helper";paintCalc();return;}
+  if(t.dataset.step){const k=t.dataset.step;calc[k]=Math.max(0,Math.min(40,calc[k]+(+t.dataset.dv)));paintCalc();return;}
+  if(t.closest("#fd")&&t.dataset.d){form.d=+t.dataset.d;paintForm();return;}
+  if(t.closest("#fw")){form.w=+t.dataset.w;document.querySelectorAll("#fw button").forEach(b=>b.setAttribute("aria-pressed",b===t));paintCalc();return;}
+  const grp=t.closest(".chips");
+  if(grp&&t.dataset.v!==undefined){
+    const g=grp.dataset.group,v=t.dataset.v;
+    if(g==="mods"){const k=MODS.find(x=>x.n===v).k;form.mods=form.mods.includes(k)?form.mods.filter(x=>x!==k):[...form.mods,k];}
+    else if(g==="cls")form.opt.cls=form.opt.cls===v?"":v;
+    else if(g==="gauntlet")form.opt.gauntlet=+v;
+    else{const a=form.opt[g]||[];form.opt[g]=a.includes(v)?a.filter(x=>x!==v):[...a,v];if(g==="rules"&&v==="Hero’s Quest"&&form.opt.rules.includes(v))form.opt.challenges=[...CHALLENGES];}
+    grp.querySelectorAll("button").forEach(b=>{const bv=b.dataset.v;b.setAttribute("aria-pressed",g==="mods"?form.mods.includes(MODS.find(x=>x.n===bv).k):g==="cls"?form.opt.cls===bv:g==="gauntlet"?String(form.opt.gauntlet)===bv:(form.opt[g]||[]).includes(bv));});
+    if(g==="rules"&&v==="Hero’s Quest")paintForm();
+    paintCalc();
+    return;
+  }
+  if(t.id==="fsave"){
+    form.m=$("#fm").value;form.b=$("#fb").value;
+    if($("#fpreset"))form.opt.preset=$("#fpreset").value;
+    if($("#fb2"))form.opt.b2=$("#fb2").value;
+    const o=form.opt,md=form.mode,opt={ach:o.ach||[]};
+    if(md==="chal")Object.assign(opt,{challenges:o.challenges,rules:o.rules,preset:o.preset});
+    if(md==="adv")Object.assign(opt,{cls:o.cls,rules:o.rules});
+    if(md==="aco")Object.assign(opt,{rules:o.rules,gauntlet:+o.gauntlet||0});
+    if(md==="mco")opt.b2=o.b2;
+    const partner=(md==="aco"||md==="mco")&&$("#fpl")?$("#fpl").value:"";
+    const mins=+$("#fmin").value;
+    const p={id:newId(),m:form.m,b:form.b,d:form.d,w:!!form.w,mode:md,mods:form.mods,opt,s:$("#fs").value.trim(),notes:$("#fn").value.trim().slice(0,200),at:new Date().toISOString(),pl:partner?[profile,partner]:[profile]};
+    if(mins>0)p.min=Math.round(mins);
+    if(form.camp)p.camp=form.camp;
+    if(form.rolled)p.rolled=true;
+    lsSet("doe_last",{m:p.m,b:p.b,d:p.d,mode:p.mode,mods:p.mods});
+    const P0=all(),before=new Set(badgeState(P0).filter(b=>b.got).map(b=>b.id)),t0=totals(P0).total;
+    const runBefore=form.camp?runState(form.camp,P0):null;
+    await store.add(p);
+    if(getTimer())localStorage.removeItem("doe_timer");
+    const P1=all(),newB=badgeState(P1).filter(b=>b.got&&!before.has(b.id)),gained=totals(P1).total-t0;
+    render();
+    if(p.w)showResult(p,newB,gained);
+    else{closeSheet();
+      if(form.camp){const r=runState(form.camp,P1);toast(r.ended?`Campaign over at stage ${r.stage+1}.`:`Campaign: ${2-r.losses} life left.`);}
+      else toast("Play logged. Next time.");
+      if(newB.length)showResult(p,newB,gained);}
+    if(form.camp&&p.w&&runBefore&&!runBefore.ended){const r=runState(form.camp,P1);if(r.stage===runBefore.stage)toast("Logged, but it didn’t meet this stage’s requirements.");}
+    return;
+  }
+  if(t.dataset.del){if(confirm("Delete this play?")){await store.del(t.dataset.del);render();toast("Play deleted");}return;}
+  if(t.id==="saveNames"){
+    const n={mages:{...(names.mages||{})},bosses:{},rte:{}};
+    document.querySelectorAll("[data-nb]").forEach(i=>{const v=i.value.trim().slice(0,40);if(v)n.bosses[i.dataset.nb]=v;});
+    document.querySelectorAll("[data-nr]").forEach(i=>{const v=i.value.trim().slice(0,40);if(v)n.rte[i.dataset.nr]=v;});
+    await store.saveNames(n);render();toast("Names saved");return;
+  }
+  if(t.id==="expCsv"){saveFile(`etchinstone-log-${new Date().toISOString().slice(0,10)}.csv`,csv(),"text/csv");return;}
+  if(t.id==="expJson"){
+    const data=JSON.stringify({app:"etchinstone-ledger",version:4,names,plays,players,dnotes,camps:Object.fromEntries(players.map(p=>[p.id,lsGet("doe_camp_run_"+p.id,null)]))},null,1);
+    const ok=await saveFile(`etchinstone-backup-${new Date().toISOString().slice(0,10)}.json`,data,"application/json");
+    if(ok){lsSet("doe_lastBackupN",plays.length);lsSet("doe_lastBackupAt",new Date().toISOString());render();}
+    return;
+  }
+  if(t.id==="impJson"){$("#importFile").click();return;}
+});
+document.addEventListener("change",async e=>{
+  const id=e.target.id;
+  if(id==="fm"){form.m=e.target.value;paintForm();}
+  if(id==="fb"){form.b=e.target.value;paintForm();}
+  if(id==="fb2")form.opt.b2=e.target.value;
+  if(id==="crep"||id==="cpow"){calc[id==="crep"?"rep":"pow"]=e.target.value;paintCalc();}
+  if(id==="fmode"){form.mode=e.target.value;paintForm();}
+  if(id==="importFile"){
+    const f=e.target.files[0];e.target.value="";if(!f)return;
+    try{const data=JSON.parse(await f.text());const list=Array.isArray(data.plays)?data.plays:[];
+      if(Array.isArray(data.players))for(const p of data.players){if(p&&typeof p.id==="string"&&typeof p.name==="string"&&!players.some(x=>x.id===p.id))players.push({id:p.id,name:p.name.slice(0,30)});}
+      store.savePlayers();
+      const have=new Set(plays.map(p=>p.id));let n=0;
+      for(const p of list){if(!p||typeof p!=="object"||!p.b||!p.at||have.has(p.id))continue;
+        const q={id:typeof p.id==="string"?p.id:newId(),m:String(p.m||"app"),b:String(p.b),d:Math.max(0,Math.min(5,+p.d||0)),w:!!p.w,mode:String(p.mode||"std"),mods:Array.isArray(p.mods)?p.mods.map(String):[],opt:p.opt&&typeof p.opt==="object"?p.opt:{},s:String(p.s??""),notes:String(p.notes||"").slice(0,200),at:String(p.at)};
+        if(Array.isArray(p.pl))q.pl=p.pl.map(String);if(+p.min>0)q.min=+p.min;if(typeof p.camp==="string")q.camp=p.camp;if(p.rolled)q.rolled=true;
+        plays.push(q);have.add(q.id);n++;}
+      lsSet("doe_plays",plays);
+      if(data.names&&typeof data.names==="object")await store.saveNames({mages:{...(data.names.mages||{})},bosses:{...(data.names.bosses||{})},rte:{...(data.names.rte||{})}});
+      if(data.dnotes&&typeof data.dnotes==="object"){for(const [k,v] of Object.entries(data.dnotes))if(typeof v==="string"&&!dnotes[k])dnotes[k]=v.slice(0,2000);store.saveNotes();}
+      if(data.camps&&typeof data.camps==="object")for(const [pid,run] of Object.entries(data.camps))if(typeof run==="string"&&!lsGet("doe_camp_run_"+pid,null))lsSet("doe_camp_run_"+pid,run);
+      lsSet("doe_lastBackupN",plays.length);
+      render();toast(`Restored ${n} play${n===1?"":"s"}`);
+    }catch(err){toast("That file isn’t a Ledger backup");}
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)paintTimer();});
+
+/* ================= boot ================= */
+applyTheme();
+store.start(()=>{});
+setStatus("Saved on this phone");
+render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+})();
+</script>
+</body>
+</html>
